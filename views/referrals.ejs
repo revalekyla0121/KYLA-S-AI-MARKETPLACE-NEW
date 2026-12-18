@@ -1,0 +1,143 @@
+<%- include('partials/head', { title: title }) %>
+<%- include('partials/nav') %>
+<%- include('partials/flash') %>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Referral Program</div>
+      <h1>Invite &amp; Earn</h1>
+      <p class="sub">Share your unique link. When your invited members upgrade to Pro, you earn referral commissions from the platform's 5% fee pool — minus nothing from sellers or your referrals.</p>
+    </div>
+    <div class="page-actions"><a class="btn btn-outline" href="/wallet">My Wallet</a></div>
+  </div>
+
+  <div class="grid grid-3">
+    <div class="tile">
+      <span class="tile-label">Your Referral Code</span>
+      <span class="tile-value mono"><%= user.referral_code %></span>
+      <span class="tile-sub">Share at sign-up</span>
+    </div>
+    <div class="tile">
+      <span class="tile-label">Total Invited Members</span>
+      <span class="tile-value"><%= invited.length %></span>
+      <span class="tile-sub">Registered with your link: <strong><%= registeredCount %></strong></span>
+    </div>
+    <div class="tile">
+      <span class="tile-label">Successful Referrals</span>
+      <span class="tile-value"><%= registeredCount %></span>
+      <span class="tile-sub">Converted Pro members: <strong><%= converted %></strong></span>
+    </div>
+  </div>
+
+  <div class="card card-pad mt16">
+    <h3>Your Unique Referral Link</h3>
+    <div class="copy-row">
+      <input class="input mono" id="refLink" type="text" value="<%= link %>" readonly>
+      <button class="btn btn-primary" type="button" data-copy-target="#refLink">Copy Referral Link</button>
+      <button class="btn btn-outline" type="button" data-copy-target="#refLink">Copy Referral Code</button>
+    </div>
+    <p class="hint mb0">Referral code: <strong class="mono"><%= user.referral_code %></strong> — friends can also enter it in the referral field when they create an account.</p>
+  </div>
+
+  <div class="grid grid-3 mt16">
+    <div class="tile"><span class="tile-label">Total Referral Earnings</span><span class="tile-value"><%= fmt.peso(wallet.referral) %></span><span class="tile-sub">Credited to your wallet</span></div>
+    <div class="tile"><span class="tile-label">Available Wallet Balance</span><span class="tile-value"><%= fmt.peso(wallet.available) %></span><span class="tile-sub"><a href="/withdraw">Withdraw funds →</a></span></div>
+    <div class="tile"><span class="tile-label">Converted Pro Members</span><span class="tile-value"><%= converted %></span><span class="tile-sub">Paid via your referral link</span></div>
+  </div>
+
+  <div class="section-title"><h2>Commission Rates</h2></div>
+  <div class="grid grid-3">
+    <% planRates.forEach(function (plan) { %>
+    <div class="plan-card">
+      <div class="plan-head">
+        <span class="badge badge-pink"><%= (plan.ref_rate_bps / 100) %>% commission</span>
+        <h3 class="mt8"><%= plan.name %></h3>
+        <div class="price-now"><%= fmt.peso(plan.price_cents) %></div>
+      </div>
+      <p class="hint">Earn <strong><%= fmt.peso(Math.round(plan.price_cents * plan.ref_rate_bps / 10000)) %></strong> when an invited member's <strong><%= plan.name %></strong> payment is approved.</p>
+      <a class="btn btn-outline btn-sm btn-block" href="/upgrade">View plan details</a>
+    </div>
+    <% }); %>
+  </div>
+  <p class="hint">Commissions are paid from the platform's 5% fee allocation — never deducted as an extra fee from sellers. Self-referrals and duplicate rewards are blocked; each approved Pro payment credits the correct member once.</p>
+
+  <div class="grid grid-2 mt16">
+    <div class="card card-pad">
+      <h3>Invite by Email</h3>
+      <form method="post" action="/referrals/invite">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <div class="field">
+          <label for="invite_email">Friend's Email Address</label>
+          <input class="input" id="invite_email" name="email" type="email" placeholder="friend@email.com" required>
+        </div>
+        <button class="btn btn-primary" type="submit">Send Invitation</button>
+        <p class="hint mb0">We'll email them an invitation with your referral link.</p>
+      </form>
+    </div>
+    <div class="card card-pad">
+      <h3>Track a Referral</h3>
+      <form method="post" action="/referrals/convert">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <div class="field">
+          <label for="convert_email">Member's Email Address</label>
+          <input class="input" id="convert_email" name="email" type="email" placeholder="member@email.com" required>
+        </div>
+        <button class="btn btn-outline" type="submit">Add to My Referrals</button>
+        <p class="hint mb0">Already a member? Add their email so their next Pro upgrade counts for you (if they weren't referred by someone else).</p>
+      </form>
+    </div>
+  </div>
+
+  <div class="section-title"><h2>Invited Members</h2></div>
+  <div class="card">
+    <% if (!invited || !invited.length) { %>
+    <div class="empty">No invitations yet. Copy your referral link and start sharing!</div>
+    <% } else { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Invitee</th><th>Status</th><th>Invited</th><th>Registered</th><th>Converted</th></tr></thead>
+        <tbody>
+          <% invited.forEach(function (i) { %>
+          <tr>
+            <td><%= (i.invitee_name || i.invitee_user_email || i.email) %></td>
+            <td><span class="badge badge-<%= i.status === 'converted' ? 'success' : i.status === 'registered' ? 'violet' : 'warn' %>"><%= i.status %></span></td>
+            <td class="t-nowrap"><%= fmt.fmtDate(i.created_at) %></td>
+            <td class="t-nowrap"><%= i.registered_at ? fmt.fmtDate(i.registered_at) : '—' %></td>
+            <td class="t-nowrap"><%= i.converted_at ? fmt.fmtDate(i.converted_at) : '—' %></td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+
+  <div class="section-title"><h2>Referral Transaction History</h2><a href="/transactions?category=Referral%20Earnings">Full history →</a></div>
+  <div class="card">
+    <% if (!referrals || !referrals.length) { %>
+    <div class="empty">No referral commissions yet — they appear here once an invited member's Pro payment is approved.</div>
+    <% } else { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Transaction ID</th><th>Type</th><th class="t-right">Amount</th><th class="t-right">Fee</th><th class="t-right">Net</th><th>Status</th><th>Reference</th><th>Date</th></tr></thead>
+        <tbody>
+          <% referrals.forEach(function (t) { %>
+          <tr>
+            <td class="mono t-nowrap"><%= t.txn_id %></td>
+            <td><%= t.type %></td>
+            <td class="t-right"><%= fmt.peso(t.amount_cents) %></td>
+            <td class="t-right"><%= fmt.peso(t.fee_cents) %></td>
+            <td class="t-right"><strong><%= fmt.peso(t.net_cents) %></strong></td>
+            <td><span class="badge badge-<%= t.status === 'approved' ? 'success' : t.status === 'rejected' ? 'danger' : 'warn' %>"><%= t.status %></span></td>
+            <td><%= t.ref_type || '' %> <%= t.ref_id || '' %> <%= t.note ? ('· ' + t.note) : '' %></td>
+            <td class="t-nowrap"><%= fmt.fmtDate(t.created_at) %></td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+</main>
+<%- include('partials/foot') %>

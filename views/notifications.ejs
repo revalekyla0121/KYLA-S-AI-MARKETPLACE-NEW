@@ -1,0 +1,41 @@
+<%- include('partials/head', { title: title }) %>
+<%- include('partials/nav') %>
+<%- include('partials/flash') %>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Inbox</div>
+      <h1>Notifications</h1>
+      <p class="sub">Payment, subscription, product approval and delivery updates for your account.</p>
+    </div>
+    <div class="page-actions">
+      <form method="post" action="/notifications/read">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <input type="hidden" name="go" value="back">
+        <button class="btn btn-outline" type="submit">Mark all read</button>
+      </form>
+      <a class="btn btn-ghost" href="/dashboard">← Dashboard</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <% if (!items || !items.length) { %>
+    <div class="empty">You have no notifications yet.</div>
+    <% } else { %>
+    <div class="stack">
+      <% items.forEach(function (n) { %>
+      <div class="notif <%= n.read_at ? '' : 'unread' %>">
+        <div class="between">
+          <strong><%= n.title || 'Notification' %></strong>
+          <span class="muted t-nowrap"><%= fmt.fmtDate(n.created_at) %></span>
+        </div>
+        <p class="mb0"><%= n.body || n.message || '' %></p>
+        <% if (n.link) { %><p class="mb0"><a class="btn btn-outline btn-sm mt8" href="<%= n.link %>">Open →</a></p><% } %>
+      </div>
+      <% }); %>
+    </div>
+    <% } %>
+  </div>
+</main>
+<%- include('partials/foot') %>

@@ -1,0 +1,106 @@
+<%- include('partials/head', { title: title }) %>
+<%- include('partials/nav') %>
+<%- include('partials/flash') %>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Pro Membership</div>
+      <h1>Your Paid Subscription</h1>
+      <p class="sub">Your purchased plan, payment status, activation status, duration and access instructions.</p>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn-primary" href="/upgrade">Upgrade to Pro</a>
+      <a class="btn btn-outline" href="/pro-program">Pro Program</a>
+    </div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card card-pad">
+      <h3>Current Subscription</h3>
+      <% if (active) { %>
+      <div class="alert-banner">✅ Your subscription is <strong>Active</strong>.</div>
+      <div class="acct-details">
+        <div class="kv"><span class="k">Plan</span><span class="v"><%= active.plan_name %></span></div>
+        <div class="kv"><span class="k">Duration</span><span class="v"><%= active.expires_at ? 'Limited access' : 'Lifetime Unlimited (no expiry)' %></span></div>
+        <div class="kv"><span class="k">Activation status</span><span class="v"><span class="badge badge-success">Active</span></span></div>
+        <div class="kv"><span class="k">Payment status</span><span class="v"><span class="badge badge-<%= active.payment_status === 'approved' ? 'success' : 'warn' %>"><%= active.payment_status || 'approved' %></span></span></div>
+        <div class="kv"><span class="k">Payment method</span><span class="v"><%= active.pay_method || '—' %></span></div>
+        <div class="kv"><span class="k">Payment reference</span><span class="v mono">PAY-<%= active.payment_id %></span></div>
+        <div class="kv"><span class="k">Activated</span><span class="v"><%= fmt.fmtDate(active.created_at) %></span></div>
+        <div class="kv"><span class="k">Expires</span><span class="v"><%= active.expires_at ? fmt.fmtDate(active.expires_at) : 'Never — Lifetime Unlimited' %></span></div>
+      </div>
+      <% } else { %>
+      <div class="empty">
+        <p><strong>You don't have an active paid subscription yet.</strong></p>
+        <p>Choose a Pro plan from ₱250 and you'll get Unlimited access after your payment is verified.</p>
+        <p><a class="btn btn-primary" href="/upgrade">View Pro Plans</a></p>
+      </div>
+      <% } %>
+    </div>
+
+    <div class="card card-pad access-card">
+      <h3>Access Instructions</h3>
+      <ol class="steps">
+        <li>Purchase a Pro plan (₱250 · 7 Days Unlimited, ₱549 · 30 Days Unlimited, or ₱2,300 · Lifetime Unlimited).</li>
+        <li>Pay the exact amount via GCash, GoTyme Bank or MariBank and upload your receipt on the payment page.</li>
+        <li>Wait for the administrator to manually verify your payment — you'll get a notification and a confirmation email once approved.</li>
+        <li>Your subscription activates automatically with the correct expiry date (7 days, 30 days, or Lifetime with no expiration).</li>
+        <li>Open your subscription access file below and follow the instructions inside.</li>
+      </ol>
+      <a class="btn btn-pink btn-lg btn-block" href="<%= docUrl %>" target="_blank" rel="noopener noreferrer">OPEN YOUR FILE →</a>
+      <p class="hint mb0">Opens your subscription access document in Google Docs.</p>
+    </div>
+  </div>
+
+  <% if (pendingSubs && pendingSubs.length) { %>
+  <div class="section-title"><h2>Pending Subscription Payments</h2></div>
+  <div class="card">
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Payment</th><th>Plan</th><th class="t-right">Amount</th><th>Status</th><th>Method</th><th>Receipt</th><th>Date</th><th></th></tr></thead>
+        <tbody>
+          <% pendingSubs.forEach(function (sp) { %>
+          <tr>
+            <td class="mono">PAY-<%= sp.id %></td>
+            <td><%= sp.summary && sp.summary.title ? sp.summary.title : ('Subscription #' + sp.id) %></td>
+            <td class="t-right"><strong><%= fmt.peso(sp.amount_cents) %></strong></td>
+            <td><span class="badge badge-<%= sp.status === 'rejected' ? 'danger' : 'warn' %>"><%= sp.status %></span></td>
+            <td><%= sp.method || '—' %></td>
+            <td><%= sp.receipt_path ? 'Submitted' : 'Not uploaded yet' %></td>
+            <td class="t-nowrap"><%= fmt.fmtDate(sp.created_at) %></td>
+            <td class="t-right"><a class="btn btn-outline btn-sm" href="/pay/<%= sp.id %>">View</a></td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <% } %>
+
+  <div class="section-title"><h2>Subscription History</h2></div>
+  <div class="card">
+    <% if (!subs || !subs.length) { %>
+    <div class="empty">No subscription records yet.</div>
+    <% } else { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>#</th><th>Plan</th><th>Payment</th><th>Activated</th><th>Expires</th><th>Status</th></tr></thead>
+        <tbody>
+          <% subs.forEach(function (s) { %>
+          <tr>
+            <td class="mono">SUB-<%= s.id %></td>
+            <td><%= s.plan_name %></td>
+            <td class="mono">PAY-<%= s.payment_id %></td>
+            <td class="t-nowrap"><%= fmt.fmtDate(s.created_at) %></td>
+            <td class="t-nowrap"><%= s.expires_at ? fmt.fmtDate(s.expires_at) : 'Lifetime' %></td>
+            <td><span class="badge badge-<%= s.status === 'active' ? 'success' : s.status === 'expired' ? 'neutral' : 'danger' %>"><%= s.status %></span></td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+</main>
+<%- include('partials/foot') %>

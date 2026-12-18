@@ -1,0 +1,88 @@
+<%- include('partials/head', { title: title }) %>
+<%- include('partials/nav') %>
+<%- include('partials/flash') %>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Account</div>
+      <h1>My Profile</h1>
+      <p class="sub">Manage your member details, password and referral code.</p>
+    </div>
+    <div class="page-actions"><a class="btn btn-outline" href="/wallet">My Wallet</a><a class="btn btn-ghost" href="/dashboard">← Dashboard</a></div>
+  </div>
+
+  <div class="grid grid-2">
+    <section class="card card-pad">
+      <div class="row mb16">
+        <span class="avatar"><%= (user.name || 'M').slice(0, 1).toUpperCase() %></span>
+        <div>
+          <strong><%= user.name %></strong>
+          <div class="muted"><%= user.email %></div>
+          <div class="row mt8">
+            <span class="badge badge-<%= user.role === 'admin' ? 'danger' : 'violet' %>"><%= user.role %></span>
+            <span class="badge badge-<%= pro && pro.isPro ? 'success' : 'neutral' %>"><%= pro && pro.isPro ? (pro.plan_name || 'Pro') : 'Free plan' %></span>
+          </div>
+        </div>
+      </div>
+
+      <form method="post" action="/profile">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <div class="field">
+          <label for="name">Full Name</label>
+          <input class="input" id="name" name="name" type="text" value="<%= user.name %>" maxlength="80" required>
+        </div>
+        <div class="field">
+          <label for="email">Email Address</label>
+          <input class="input" id="email" type="email" value="<%= user.email %>" disabled>
+          <p class="hint">Your email is used for login and for delivering your purchased files.</p>
+        </div>
+        <div class="field">
+          <label for="phone">Mobile Number (optional)</label>
+          <input class="input" id="phone" name="phone" type="tel" value="<%= user.phone || '' %>" maxlength="20" placeholder="09xx xxx xxxx">
+        </div>
+        <button class="btn btn-primary" type="submit">Save Changes</button>
+      </form>
+
+      <hr>
+      <h3>Referral Code</h3>
+      <div class="copy-row">
+        <input class="input mono" id="refCode" type="text" value="<%= user.referral_code %>" readonly>
+        <button class="btn btn-outline" type="button" data-copy-target="#refCode">Copy Referral Code</button>
+      </div>
+      <p class="hint mb0">Share your code or link — you earn referral commissions when invited members upgrade to Pro. <a href="/referrals">Open Referral Program →</a></p>
+    </section>
+
+    <section>
+      <div class="grid grid-2">
+        <div class="tile"><span class="tile-label">Purchases</span><span class="tile-value"><%= stats.purchases %></span><span class="tile-sub"><a href="/purchases">View →</a></span></div>
+        <div class="tile"><span class="tile-label">Products Listed</span><span class="tile-value"><%= stats.products %></span><span class="tile-sub"><a href="/seller">Seller Dashboard →</a></span></div>
+        <div class="tile"><span class="tile-label">Referred Members</span><span class="tile-value"><%= stats.referrals %></span><span class="tile-sub"><a href="/referrals">Referrals →</a></span></div>
+        <div class="tile"><span class="tile-label">Member Since</span><span class="tile-value tile-value-sm"><%= fmt.fmtDate(stats.memberSince) %></span><span class="tile-sub">&nbsp;</span></div>
+      </div>
+
+      <div class="card card-pad mt16">
+        <h3>Change Password</h3>
+        <form method="post" action="/profile/password">
+          <input type="hidden" name="_csrf" value="<%= csrf() %>">
+          <div class="field">
+            <label for="current_password">Current Password</label>
+            <input class="input" id="current_password" name="current_password" type="password" autocomplete="current-password" required>
+          </div>
+          <div class="field">
+            <label for="password">New Password</label>
+            <input class="input" id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+            <p class="hint">At least 8 characters, with a letter and a number.</p>
+          </div>
+          <div class="field">
+            <label for="confirm_password">Confirm New Password</label>
+            <input class="input" id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" minlength="8" required>
+          </div>
+          <button class="btn btn-primary" type="submit">Update Password</button>
+          <p class="hint mb0">Changing your password signs you out of other devices.</p>
+        </form>
+      </div>
+    </section>
+  </div>
+</main>
+<%- include('partials/foot') %>
