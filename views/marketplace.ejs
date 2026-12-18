@@ -1,0 +1,79 @@
+<%- include('partials/head', { title: title }) %>
+<%- include('partials/nav') %>
+<%- include('partials/flash') %>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Marketplace</div>
+      <h1><%= cat && cat !== 'All Products' ? cat : 'Browse Products' %></h1>
+      <p class="sub">Approved digital products from Kyla's creators. Secure checkout — files are delivered only after the admin verifies your payment.</p>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn-pink" href="/upgrade">₱250 · 7 Days Unlimited</a>
+    </div>
+  </div>
+
+  <form class="filter-bar" method="get" action="/marketplace">
+    <input class="input" type="search" name="q" value="<%= q %>" placeholder="Search products, tags, keywords…">
+    <select class="input" name="category">
+      <option value="">All Categories</option>
+      <% cats.forEach(function (c) { %><option value="<%= c %>" <%= cat === c ? 'selected' : '' %>><%= c %></option><% }); %>
+    </select>
+    <select class="input" name="sort">
+      <option value="new" <%= sort === 'new' ? 'selected' : '' %>>Newest</option>
+      <option value="popular" <%= sort === 'popular' ? 'selected' : '' %>>Most Popular</option>
+      <option value="price_low" <%= sort === 'price_low' ? 'selected' : '' %>>Price: Low to High</option>
+      <option value="price_high" <%= sort === 'price_high' ? 'selected' : '' %>>Price: High to Low</option>
+    </select>
+    <button class="btn btn-primary" type="submit">Search</button>
+    <% if (q || (cat && cat !== 'All Products')) { %><a class="btn btn-ghost" href="/marketplace">Reset</a><% } %>
+  </form>
+
+  <div class="chips mb16">
+    <a class="chip <%= cat === 'All Products' ? 'active' : '' %>" href="/marketplace">All Products</a>
+    <% cats.forEach(function (c) { %>
+    <a class="chip <%= cat === c ? 'active' : '' %>" href="/marketplace?category=<%= encodeURIComponent(c) %>"><%= c %></a>
+    <% }); %>
+  </div>
+
+  <% if (!products || !products.length) { %>
+  <div class="empty">
+    <p><strong>No products found.</strong></p>
+    <p>Try another search or category. Sellers: <a href="/seller/new">add your product →</a></p>
+  </div>
+  <% } else { %>
+  <div class="grid grid-4">
+    <% products.forEach(function (p) { %>
+    <div class="product-card">
+      <a class="pc-img" href="/product/<%= p.id %>">
+        <% if (p.image) { %><img src="<%= p.image %>" alt="<%= p.name %>" loading="lazy"><% } else { %><span class="m-logo">AI</span><% } %>
+        <span class="badge badge-pink"><%= p.category %></span>
+      </a>
+      <div class="pc-body">
+        <a class="pc-title" href="/product/<%= p.id %>"><%= p.name %></a>
+        <p class="pc-desc"><%= String(p.description || '').slice(0, 100) %><%= (p.description || '').length > 100 ? '…' : '' %></p>
+        <div class="pc-meta">by <%= p.seller_name %> · <%= p.sales_count || 0 %> sold · <%= p.file_count || 0 %> file(s)</div>
+        <div class="pc-price-row">
+          <span class="price-now"><%= fmt.peso(p.price_cents) %></span>
+          <% if (p.original_price_cents && p.original_price_cents > p.price_cents) { %><span class="price-old"><%= fmt.peso(p.original_price_cents) %></span><span class="price-off">-<%= Math.round((1 - p.price_cents / p.original_price_cents) * 100) %>%</span><% } %>
+        </div>
+        <div class="pc-actions">
+          <% if (user && user.id === p.seller_id) { %>
+            <a class="btn btn-outline btn-sm btn-block" href="/seller/products/<%= p.id %>/edit">Edit your listing</a>
+          <% } else { %>
+          <form method="post" action="/cart/add">
+            <input type="hidden" name="_csrf" value="<%= csrf() %>">
+            <input type="hidden" name="product_id" value="<%= p.id %>">
+            <button class="btn btn-outline btn-sm btn-block" type="submit">Add to Cart</button>
+          </form>
+          <a class="btn btn-primary btn-sm btn-block" href="/product/<%= p.id %>">Buy Now</a>
+          <% } %>
+        </div>
+      </div>
+    </div>
+    <% }); %>
+  </div>
+  <% } %>
+</main>
+<%- include('partials/foot') %>

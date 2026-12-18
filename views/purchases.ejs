@@ -1,0 +1,59 @@
+<%- include('partials/head', { title: title }) %>
+<%- include('partials/nav') %>
+<%- include('partials/flash') %>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">My Library</div>
+      <h1>My Purchases</h1>
+      <p class="sub">Every product you ordered and its payment / delivery status.</p>
+    </div>
+    <div class="page-actions"><a class="btn btn-primary" href="/downloads">My Downloads</a><a class="btn btn-outline" href="/marketplace">Marketplace</a></div>
+  </div>
+
+  <% if (!rows || !rows.length) { %>
+  <div class="empty"><p><strong>You haven't purchased anything yet.</strong></p><p><a class="btn btn-primary" href="/marketplace">Browse the Marketplace</a></p></div>
+  <% } else { %>
+  <div class="card">
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Product</th><th>Order</th><th class="t-right">Price</th><th>Payment Status</th><th>Delivery</th><th>Date</th><th></th></tr></thead>
+        <tbody>
+          <% rows.forEach(function (r) { %>
+          <tr>
+            <td>
+              <div class="row">
+                <span class="thumb-sm"><% if (r.image) { %><img src="<%= r.image %>" alt=""><% } else { %><span class="m-logo">AI</span><% } %></span>
+                <div><a href="/product/<%= r.product_id %>"><strong><%= r.product_name %></strong></a><div class="muted"><%= r.category %></div></div>
+              </div>
+            </td>
+            <td class="mono">ORD-<%= r.order_id %></td>
+            <td class="t-right t-nowrap"><strong><%= fmt.peso(r.price_cents) %></strong></td>
+            <td>
+              <% var ps = r.payment_status || 'pending'; %>
+              <span class="badge badge-<%= ps === 'approved' ? 'success' : ps === 'rejected' || ps === 'cancelled' ? 'danger' : 'warn' %>"><%= ps %></span>
+              <% if (r.payment_id) { %><div class="muted">PAY-<%= r.payment_id %> · <%= r.pay_method || '—' %></div><% } %>
+            </td>
+            <td>
+              <% if (r.order_status === 'paid') { %><span class="badge badge-success">Delivered</span><% } else { %><span class="badge badge-warn">Awaiting payment approval</span><% } %>
+            </td>
+            <td class="t-nowrap"><%= fmt.fmtDate(r.order_created_at) %></td>
+            <td class="t-right">
+              <% if (r.order_status === 'paid') { %>
+                <a class="btn btn-primary btn-sm" href="/downloads">Download</a>
+              <% } else if (r.payment_id && r.payment_status === 'pending') { %>
+                <a class="btn btn-outline btn-sm" href="/pay/<%= r.payment_id %>">Pay / Upload receipt</a>
+              <% } else if (r.payment_id) { %>
+                <a class="btn btn-ghost btn-sm" href="/pay/<%= r.payment_id %>">Details</a>
+              <% } %>
+            </td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <% } %>
+</main>
+<%- include('partials/foot') %>

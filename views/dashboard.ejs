@@ -1,0 +1,159 @@
+<%- include('partials/head', { title: title }) %>
+<%- include('partials/nav') %>
+
+<%- include('partials/flash') %>
+
+<main class="page">
+
+  <!-- Welcome banner -->
+  <section class="hero-banner dash-welcome">
+    <div class="hero-cta">
+      <div class="eyebrow">Member Dashboard</div>
+      <h1>Welcome, <%= user.name %>!</h1>
+      <p class="sub">Your marketplace hub — shop AI prompts, templates &amp; tools, track your orders, manage downloads, and grow your earnings.</p>
+      <div class="page-actions">
+        <a class="btn btn-primary" href="/marketplace">Browse Marketplace</a>
+        <a class="btn btn-outline" href="/seller">Seller Dashboard</a>
+        <a class="btn btn-pink" href="/upgrade">Upgrade to Pro</a>
+      </div>
+      <% if (pro && pro.isPro) { %>
+      <p class="hint mb0"><strong>Pro status:</strong> <%= pro.plan_name %> · <% if (pro.expires_at) { %>active until <%= fmt.fmtDate(pro.expires_at) %><% } else { %>Lifetime Unlimited<% } %></p>
+      <% } else { %>
+      <p class="hint mb0">You are on the <strong>Free plan</strong> — 5% platform fee on sales, 5% withdrawal fee, 0% deposit fee. <a href="/upgrade">Go unlimited from ₱250</a>.</p>
+      <% } %>
+    </div>
+    <div class="dash-mascot">
+      <img src="/assets/img/mascot.png" alt="Kyla's AI Marketplace mascot">
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <div class="grid grid-4 mt16">
+    <div class="tile">
+      <span class="tile-label">My Purchases</span>
+      <span class="tile-value"><%= purchases %></span>
+      <span class="tile-sub"><a href="/purchases">View purchases →</a></span>
+    </div>
+    <div class="tile">
+      <span class="tile-label">My Downloads</span>
+      <span class="tile-value"><%= downloads %></span>
+      <span class="tile-sub"><a href="/downloads">Open downloads →</a></span>
+    </div>
+    <div class="tile">
+      <span class="tile-label">Available Wallet Balance</span>
+      <span class="tile-value"><%= fmt.peso(wallet ? wallet.available_cents : 0) %></span>
+      <span class="tile-sub"><a href="/wallet">Open wallet →</a></span>
+    </div>
+    <div class="tile">
+      <span class="tile-label">Sales Earnings</span>
+      <span class="tile-value"><%= fmt.peso(salesEarnings) %></span>
+      <span class="tile-sub">Sales: <%= salesCount %> · Products: <%= myProducts %></span>
+    </div>
+  </div>
+
+  <!-- Pending payments -->
+  <% if (pendingPayments && pendingPayments.length) { %>
+  <div class="section-title"><h2>Continue your payment</h2><a href="/wallet">All activity →</a></div>
+  <div class="card card-pad">
+    <div class="stack">
+      <% pendingPayments.forEach(function (pay) { %>
+      <div class="between">
+        <div>
+          <strong><%= pay.summary ? pay.summary.title : ('Payment #' + pay.id) %></strong>
+          <div class="muted"><%= fmt.peso(pay.amount_cents) %> · <%= pay.receipt_path ? 'Receipt submitted — awaiting admin verification' : ('Method: ' + (pay.method || 'not selected')) %></div>
+        </div>
+        <a class="btn btn-primary btn-sm" href="/pay/<%= pay.id %>"><%= pay.receipt_path ? 'View status' : 'Complete payment' %></a>
+      </div>
+      <% }); %>
+    </div>
+  </div>
+  <% } %>
+
+  <!-- Quick links -->
+  <div class="section-title"><h2>Quick actions</h2></div>
+  <div class="grid grid-auto">
+    <a class="tile" href="/marketplace"><span class="tile-label">Marketplace</span><span class="tile-sub">Browse approved digital products</span></a>
+    <a class="tile" href="/categories/ai-prompts"><span class="tile-label">AI Prompts</span><span class="tile-sub">Ready-to-use prompt packs</span></a>
+    <a class="tile" href="/seller/new"><span class="tile-label">Add a Product</span><span class="tile-sub">Sell your digital product</span></a>
+    <a class="tile" href="/referrals"><span class="tile-label">Referral Program</span><span class="tile-sub">Earn commissions up to 10%</span></a>
+    <a class="tile" href="/deposit"><span class="tile-label">Deposit Funds</span><span class="tile-sub">GCash · GoTyme · MariBank</span></a>
+    <a class="tile" href="/withdraw"><span class="tile-label">Withdraw Funds</span><span class="tile-sub">5% withdrawal fee</span></a>
+    <a class="tile" href="/transactions"><span class="tile-label">Transaction History</span><span class="tile-sub">Every credit &amp; deduction</span></a>
+    <a class="tile" href="/paid-subscription"><span class="tile-label">Your Paid Subscription</span><span class="tile-sub">Plan status &amp; access instructions</span></a>
+  </div>
+
+  <!-- Featured products -->
+  <div class="section-title"><h2>Featured in the Marketplace</h2><a href="/marketplace">See all →</a></div>
+  <% if (!featured || !featured.length) { %>
+  <div class="empty">No approved products yet. <a href="/seller/new">Be the first seller →</a></div>
+  <% } else { %>
+  <div class="grid grid-4">
+    <% featured.forEach(function (p) { %>
+    <div class="product-card">
+      <a class="pc-img" href="/product/<%= p.id %>">
+        <% if (p.image) { %><img src="<%= p.image %>" alt="<%= p.name %>"><% } else { %><span class="m-logo">AI</span><% } %>
+        <span class="badge badge-pink"><%= p.category %></span>
+      </a>
+      <div class="pc-body">
+        <a class="pc-title" href="/product/<%= p.id %>"><%= p.name %></a>
+        <p class="pc-desc"><%= String(p.description || '').slice(0, 90) %><%= (p.description || '').length > 90 ? '…' : '' %></p>
+        <div class="pc-meta">by <%= p.seller_name %> · <%= p.sales_count || 0 %> sold</div>
+        <div class="pc-price-row">
+          <span class="price-now"><%= fmt.peso(p.price_cents) %></span>
+          <% if (p.original_price_cents && p.original_price_cents > p.price_cents) { %><span class="price-old"><%= fmt.peso(p.original_price_cents) %></span><% } %>
+        </div>
+        <div class="pc-actions">
+          <form method="post" action="/cart/add">
+            <input type="hidden" name="_csrf" value="<%= csrf() %>">
+            <input type="hidden" name="product_id" value="<%= p.id %>">
+            <button class="btn btn-outline btn-sm btn-block" type="submit">Add to Cart</button>
+          </form>
+          <a class="btn btn-primary btn-sm btn-block" href="/product/<%= p.id %>">Buy Now</a>
+        </div>
+      </div>
+    </div>
+    <% }); %>
+  </div>
+  <% } %>
+
+  <!-- Recent transactions -->
+  <div class="section-title"><h2>Recent Transactions</h2><a href="/transactions">Full history →</a></div>
+  <div class="card">
+    <% if (!recentLedger || !recentLedger.length) { %>
+    <div class="empty">No transactions yet.</div>
+    <% } else { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Reference</th><th>Category</th><th>Type</th><th class="t-right">Amount</th><th class="t-right">Fee</th><th class="t-right">Net</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody>
+          <% recentLedger.forEach(function (t) { %>
+          <tr>
+            <td class="mono t-nowrap"><%= t.txn_id %></td>
+            <td><%= t.category %></td>
+            <td><%= t.type %></td>
+            <td class="t-right"><%= fmt.peso(t.amount_cents) %></td>
+            <td class="t-right"><%= fmt.peso(t.fee_cents) %></td>
+            <td class="t-right"><%= fmt.peso(t.net_cents) %></td>
+            <td><span class="badge badge-<%= t.status === 'approved' || t.status === 'completed' ? 'success' : t.status === 'rejected' ? 'danger' : 'warn' %>"><%= t.status %></span></td>
+            <td class="t-nowrap"><%= fmt.fmtDate(t.created_at) %></td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+
+  <% if (latestSub) { %>
+  <div class="section-title"><h2>Subscription Status</h2><a href="/paid-subscription">Open subscription page →</a></div>
+  <div class="card card-pad between">
+    <div>
+      <strong><%= latestSub.plan_name %></strong>
+      <div class="muted">Activated <%= fmt.fmtDate(latestSub.created_at) %><% if (latestSub.expires_at) { %> · expires <%= fmt.fmtDate(latestSub.expires_at) %><% } else { %> · Lifetime Unlimited<% } %></div>
+    </div>
+    <span class="badge badge-success">Active</span>
+  </div>
+  <% } %>
+
+</main>
+<%- include('partials/foot') %>

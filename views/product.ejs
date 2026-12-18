@@ -1,0 +1,121 @@
+<%- include('partials/head', { title: title }) %>
+<%- include('partials/nav') %>
+<%- include('partials/flash') %>
+
+<main class="page">
+  <p class="hint"><a href="/marketplace">← Back to Marketplace</a></p>
+
+  <div class="detail-grid">
+    <section>
+      <div class="card card-pad">
+        <div class="gallery-main" data-gallery>
+          <% if (images && images.length) { %>
+            <% images.forEach(function (im, i) { %>
+            <img src="<%= im.path %>" alt="<%= p.name %> screenshot <%= i + 1 %>" data-gallery-item="<%= i %>" class="<%= i === 0 ? '' : 'hidden' %>" <%= i === 0 ? '' : 'hidden' %>>
+            <% }); %>
+          <% } else { %>
+            <div class="m-logo">AI</div>
+          <% } %>
+        </div>
+        <% if (images && images.length > 1) { %>
+        <div class="gallery-thumbs">
+          <% images.forEach(function (im, i) { %>
+          <button type="button" data-gallery-thumb="<%= i %>" aria-label="Show screenshot <%= i + 1 %>"><img src="<%= im.path %>" alt=""></button>
+          <% }); %>
+        </div>
+        <% } %>
+      </div>
+
+      <div class="card card-pad mt16">
+        <h2>Product Description</h2>
+        <p class="pc-desc"><%= p.description %></p>
+        <% if (p.tags) { %>
+        <div class="tag-list">
+          <% String(p.tags).split(',').map(function (t) { return t.trim(); }).filter(Boolean).forEach(function (t) { %><span class="tag">#<%= t %></span><% }); %>
+        </div>
+        <% } %>
+        <div class="acct-details mt16">
+          <div class="kv"><span class="k">Category</span><span class="v"><%= p.category %></span></div>
+          <div class="kv"><span class="k">Seller</span><span class="v"><%= p.seller_name %></span></div>
+          <div class="kv"><span class="k">Sold</span><span class="v"><%= p.sales_count || 0 %></span></div>
+          <div class="kv"><span class="k">Status</span><span class="v"><span class="badge badge-<%= p.status === 'approved' ? 'success' : p.status === 'pending' ? 'warn' : 'danger' %>"><%= p.status %></span></span></div>
+        </div>
+        <% if (p.demo_url) { %>
+        <p class="hint"><a class="btn btn-outline btn-sm" href="<%= p.demo_url %>" target="_blank" rel="noopener noreferrer">▶ Preview / Demo</a></p>
+        <% } %>
+      </div>
+
+      <div class="card card-pad mt16">
+        <h3>What you receive</h3>
+        <p class="hint">The seller's original files stay private. After the admin approves your payment, they are delivered to your email and unlocked in <a href="/downloads">My Downloads</a>.</p>
+        <div class="file-list">
+          <% (files || []).forEach(function (f) { %>
+          <div class="between">
+            <span><%= f.kind === 'product' ? '📦' : '🗂' %> <%= f.original_name %></span>
+            <span class="muted"><%= f.kind === 'product' ? 'Digital product' : 'Profile file' %> · <%= Math.max(1, Math.round((f.size || 0) / 1024)) %> KB</span>
+          </div>
+          <% }); %>
+        </div>
+      </div>
+    </section>
+
+    <aside>
+      <div class="card card-pad buy-card">
+        <div class="buy-card-top">
+          <span class="badge badge-pink"><%= p.category %></span>
+          <h2 class="mt8"><%= p.name %></h2>
+          <div class="buy-price">
+            <span class="price-now"><%= fmt.peso(p.price_cents) %></span>
+            <% if (p.original_price_cents && p.original_price_cents > p.price_cents) { %><span class="price-old"><%= fmt.peso(p.original_price_cents) %></span><% } %>
+          </div>
+        </div>
+
+        <% if (owned) { %>
+          <div class="alert-banner">✅ You own this product. <a href="/downloads">Open My Downloads →</a></div>
+        <% } else if (pendingPay) { %>
+          <div class="alert-banner">⏳ You have a pending payment (PAY-<%= pendingPay.id %>) for this product. <a href="/pay/<%= pendingPay.id %>">Continue →</a></div>
+        <% } else if (isOwner) { %>
+          <div class="alert-banner">This is your product listing. <a href="/seller/products/<%= p.id %>/edit">Edit listing</a></div>
+        <% } else { %>
+          <form method="post" action="/buy-now">
+            <input type="hidden" name="_csrf" value="<%= csrf() %>">
+            <input type="hidden" name="product_id" value="<%= p.id %>">
+            <button class="btn btn-primary btn-lg btn-block" type="submit">Buy Now</button>
+          </form>
+          <% if (user) { %>
+          <form method="post" action="/cart/add" class="mt8">
+            <input type="hidden" name="_csrf" value="<%= csrf() %>">
+            <input type="hidden" name="product_id" value="<%= p.id %>">
+            <button class="btn btn-outline btn-block" type="submit"><%= inCart ? 'In cart — add again not needed' : 'Add to Cart' %></button>
+          </form>
+          <% } else { %>
+          <a class="btn btn-outline btn-block mt8" href="/login?next=%2Fproduct%2F<%= p.id %>">Log in to purchase</a>
+          <% } %>
+        <% } %>
+
+        <hr>
+        <p class="hint mb0">Checkout shows the exact price and amount due. Pay via GCash, GoTyme Bank or MariBank, upload your receipt, and the admin will verify it. Only after approval are the files released to you.</p>
+      </div>
+    </aside>
+  </div>
+
+  <% if (more && more.length) { %>
+  <div class="section-title"><h2>More in <%= p.category %></h2><a href="/marketplace?category=<%= encodeURIComponent(p.category) %>">See all →</a></div>
+  <div class="grid grid-4">
+    <% more.forEach(function (m) { %>
+    <div class="product-card">
+      <a class="pc-img" href="/product/<%= m.id %>">
+        <% if (m.image) { %><img src="<%= m.image %>" alt="<%= m.name %>" loading="lazy"><% } else { %><span class="m-logo">AI</span><% } %>
+        <span class="badge badge-pink"><%= m.category %></span>
+      </a>
+      <div class="pc-body">
+        <a class="pc-title" href="/product/<%= m.id %>"><%= m.name %></a>
+        <div class="pc-price-row"><span class="price-now"><%= fmt.peso(m.price_cents) %></span></div>
+        <a class="btn btn-outline btn-sm btn-block" href="/product/<%= m.id %>">View</a>
+      </div>
+    </div>
+    <% }); %>
+  </div>
+  <% } %>
+</main>
+<%- include('partials/foot') %>

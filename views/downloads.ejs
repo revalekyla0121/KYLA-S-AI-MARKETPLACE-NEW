@@ -1,0 +1,78 @@
+<%- include('partials/head', { title: title }) %>
+<%- include('partials/nav') %>
+<%- include('partials/flash') %>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Secure Delivery</div>
+      <h1>My Downloads</h1>
+      <p class="sub">Purchased files appear here only after your payment has been approved by the administrator. Downloads are tied to your account and logged.</p>
+    </div>
+    <div class="page-actions"><a class="btn btn-outline" href="/purchases">My Purchases</a></div>
+  </div>
+
+  <% if (!ready || !ready.length) { %>
+  <div class="empty">
+    <p><strong>No files available yet.</strong></p>
+    <p>Once your payment is approved, your purchased files will be delivered here and sent to your registered email.</p>
+    <p><a class="btn btn-primary" href="/marketplace">Browse Marketplace</a></p>
+  </div>
+  <% } else { %>
+  <div class="stack">
+    <% ready.forEach(function (r) { %>
+    <div class="card card-pad">
+      <div class="between">
+        <div class="row">
+          <span class="thumb-sm"><% if (r.image) { %><img src="<%= r.image %>" alt=""><% } else { %><span class="m-logo">AI</span><% } %></span>
+          <div>
+            <strong><%= r.product_name %></strong>
+            <div class="muted">Order ORD-<%= r.order_id %> · Payment PAY-<%= r.payment_id %> approved <%= fmt.fmtDate(r.payment_approved_at || r.order_created_at) %></div>
+          </div>
+        </div>
+        <span class="badge badge-success">Unlocked</span>
+      </div>
+      <div class="file-list mt16">
+        <% if (!r.files || !r.files.length) { %><div class="muted">No product files attached to this listing.</div><% } %>
+        <% (r.files || []).forEach(function (f) { %>
+        <div class="between">
+          <span>📦 <%= f.original_name %> <span class="muted">· <%= Math.max(1, Math.round((f.size || 0) / 1024)) %> KB</span></span>
+          <a class="btn btn-primary btn-sm" href="/download/file/<%= f.id %>">Download</a>
+        </div>
+        <% }); %>
+      </div>
+    </div>
+    <% }); %>
+  </div>
+  <% } %>
+
+  <% if (pendingOrders && pendingOrders.length) { %>
+  <div class="section-title"><h2>Pending orders (not yet delivered)</h2></div>
+  <div class="card">
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Order</th><th>Items</th><th class="t-right">Total</th><th>Payment status</th><th>Date</th><th></th></tr></thead>
+        <tbody>
+          <% pendingOrders.forEach(function (o) { %>
+          <tr>
+            <td class="mono">ORD-<%= o.id %></td>
+            <td><%= o.names %></td>
+            <td class="t-right"><%= fmt.peso(o.total_cents) %></td>
+            <td>
+              <% var ps = o.payment_status || 'pending'; %>
+              <span class="badge badge-<%= ps === 'approved' ? 'success' : ps === 'rejected' || ps === 'cancelled' ? 'danger' : 'warn' %>"><%= ps %></span>
+            </td>
+            <td class="t-nowrap"><%= fmt.fmtDate(o.created_at) %></td>
+            <td class="t-right">
+              <% if (o.payment_id && o.payment_status === 'pending') { %><a class="btn btn-outline btn-sm" href="/pay/<%= o.payment_id %>">Continue payment</a><% } %>
+            </td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="hint">Files are never released before admin approval — this keeps seller products private until payment is verified.</p>
+  <% } %>
+</main>
+<%- include('partials/foot') %>

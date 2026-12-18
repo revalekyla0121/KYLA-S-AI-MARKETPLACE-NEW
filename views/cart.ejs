@@ -1,0 +1,67 @@
+<%- include('partials/head', { title: title }) %>
+<%- include('partials/nav') %>
+<%- include('partials/flash') %>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Checkout</div>
+      <h1>Your Cart</h1>
+      <p class="sub">Review your items, then continue to the payment page where the exact amount and payment options are shown.</p>
+    </div>
+    <div class="page-actions"><a class="btn btn-ghost" href="/marketplace">← Continue shopping</a></div>
+  </div>
+
+  <% if (!items || !items.length) { %>
+  <div class="empty">
+    <img class="dash-mascot-sm" src="/assets/img/cart.png" alt="" width="120">
+    <p><strong>Your cart is empty.</strong></p>
+    <p><a class="btn btn-primary" href="/marketplace">Browse Marketplace</a></p>
+  </div>
+  <% } else { %>
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Product</th><th>Seller</th><th class="t-right">Price</th><th></th></tr></thead>
+          <tbody>
+            <% items.forEach(function (p) { %>
+            <tr>
+              <td>
+                <div class="row">
+                  <span class="thumb-sm"><% if (p.image) { %><img src="<%= p.image %>" alt=""><% } else { %><span class="m-logo">AI</span><% } %></span>
+                  <div><a href="/product/<%= p.id %>"><strong><%= p.name %></strong></a><div class="muted"><%= p.category %></div></div>
+                </div>
+              </td>
+              <td><%= p.seller_name %></td>
+              <td class="t-right t-nowrap"><strong><%= fmt.peso(p.price_cents) %></strong></td>
+              <td class="t-right">
+                <form method="post" action="/cart/remove">
+                  <input type="hidden" name="_csrf" value="<%= csrf() %>">
+                  <input type="hidden" name="product_id" value="<%= p.id %>">
+                  <button class="btn btn-ghost btn-sm" type="submit">Remove</button>
+                </form>
+              </td>
+            </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside>
+      <div class="card card-pad summary-box">
+        <h3>Order Summary</h3>
+        <div class="summary-line"><span>Items</span><span><%= items.length %></span></div>
+        <div class="summary-line"><span>Total due</span><span class="amount-hero"><strong><%= fmt.peso(total) %></strong></span></div>
+        <form method="post" action="/checkout" class="mt16">
+          <input type="hidden" name="_csrf" value="<%= csrf() %>">
+          <button class="btn btn-primary btn-lg btn-block" type="submit">Proceed to Payment</button>
+        </form>
+        <p class="hint mb0">Next step: choose GCash, GoTyme Bank or MariBank, pay the exact amount shown, and upload your receipt. Payment stays <strong>Pending</strong> until an administrator approves it — digital files are delivered only after approval.</p>
+      </div>
+    </aside>
+  </div>
+  <% } %>
+</main>
+<%- include('partials/foot') %>
