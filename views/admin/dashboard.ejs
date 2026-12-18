@@ -1,0 +1,100 @@
+<%- include('../partials/head', { title: title }) %>
+<%- include('../partials/nav') %>
+<%- include('../partials/flash') %>
+
+<main class="page">
+  <section class="hero-banner dash-welcome">
+    <div class="hero-cta">
+      <div class="eyebrow">Administrator Dashboard</div>
+      <h1>Marketplace Control Center</h1>
+      <p class="sub">Signed in as <strong><%= user.name %></strong> (<%= user.email %>). Approve payments, deposits, withdrawals and product listings. Every action is recorded in the audit log with your administrator ID, date and time.</p>
+      <div class="page-actions">
+        <a class="btn btn-primary" href="/admin/payments">Pending Payments (<%= stats.pendingPayments %>)</a>
+        <a class="btn btn-outline" href="/admin/deposits">Pending Deposits (<%= stats.pendingDeposits %>)</a>
+        <a class="btn btn-outline" href="/admin/withdrawals">Pending Withdrawals (<%= stats.pendingWithdrawals %>)</a>
+      </div>
+    </div>
+    <div class="dash-mascot"><img src="/assets/img/mascot.png" alt="Kyla's AI Marketplace mascot"></div>
+  </section>
+
+  <%- include('../partials/adminnav') %>
+
+  <div class="section-title"><h2>Marketplace Totals</h2></div>
+  <div class="grid grid-4">
+    <div class="tile"><span class="tile-label">Total Members</span><span class="tile-value"><%= stats.members %></span><span class="tile-sub">Registered member accounts</span></div>
+    <div class="tile"><span class="tile-label">Total Sellers</span><span class="tile-value"><%= stats.sellers %></span><span class="tile-sub">Members with product listings</span></div>
+    <div class="tile"><span class="tile-label">Total Sales</span><span class="tile-value"><%= stats.sales %></span><span class="tile-sub">Gross <%= fmt.peso(stats.salesGross) %></span></div>
+    <div class="tile"><span class="tile-label">Total Sales Earnings</span><span class="tile-value"><%= fmt.peso(stats.salesEarnings) %></span><span class="tile-sub">Paid to sellers (net of fee)</span></div>
+    <div class="tile"><span class="tile-label">Total Referral Earnings</span><span class="tile-value"><%= fmt.peso(stats.referralEarnings) %></span><span class="tile-sub">Paid from platform fee pool</span></div>
+    <div class="tile"><span class="tile-label">Platform Fees</span><span class="tile-value"><%= fmt.peso(stats.platformFees) %></span><span class="tile-sub">5% sales platform fee</span></div>
+    <div class="tile"><span class="tile-label">Total Deposits</span><span class="tile-value"><%= fmt.peso(stats.deposits) %></span><span class="tile-sub">Approved deposits</span></div>
+    <div class="tile"><span class="tile-label">Total Withdrawals</span><span class="tile-value"><%= fmt.peso(stats.withdrawals) %></span><span class="tile-sub">Approved net payouts</span></div>
+  </div>
+
+  <div class="section-title"><h2>Approval Queues</h2></div>
+  <div class="grid grid-4">
+    <a class="tile" href="/admin/payments"><span class="tile-label">Pending Payments</span><span class="tile-value"><%= stats.pendingPayments %></span><span class="tile-sub">Subscriptions &amp; orders</span></a>
+    <a class="tile" href="/admin/deposits"><span class="tile-label">Pending Deposits</span><span class="tile-value"><%= stats.pendingDeposits %></span><span class="tile-sub">Wallet top-ups</span></a>
+    <a class="tile" href="/admin/withdrawals"><span class="tile-label">Pending Withdrawals</span><span class="tile-value"><%= stats.pendingWithdrawals %></span><span class="tile-sub">Payout requests</span></a>
+    <a class="tile" href="/admin/products"><span class="tile-label">Pending Products</span><span class="tile-value"><%= stats.pendingProducts %></span><span class="tile-sub">Awaiting review</span></a>
+    <div class="tile"><span class="tile-label">Approved Products</span><span class="tile-value"><%= stats.approvedProducts %></span><span class="tile-sub">Published on marketplace</span></div>
+    <div class="tile"><span class="tile-label">Rejected Products</span><span class="tile-value"><%= stats.rejectedProducts %></span><span class="tile-sub">Not published</span></div>
+    <div class="tile"><span class="tile-label">Pending Orders</span><span class="tile-value"><%= stats.pendingOrders %></span><span class="tile-sub">Awaiting payment approval</span></div>
+    <div class="tile"><span class="tile-label">Active Subscriptions</span><span class="tile-value"><%= stats.subscriptionsActive %></span><span class="tile-sub">Pro members</span></div>
+  </div>
+
+  <div class="alert-banner mt16">
+    <strong>Manual verification only.</strong> Payments and deposits are never auto-approved. Approving a subscription activates the plan (7 days, 30 days, or Lifetime with no expiry), sends the subscription access file and confirmation email. Approving an order unlocks private files in the buyer's My Downloads, emails the files to the buyer, credits the seller's net earnings and pays eligible referral commissions from the 5% platform fee pool. A sale's ledger fee is split: 5% platform fee total — referral commission comes out of it, never an extra seller deduction.
+  </div>
+
+  <div class="grid grid-2 mt16">
+    <div class="card card-pad">
+      <div class="between"><h3>Recent Payments</h3><a class="btn btn-outline btn-sm" href="/admin/transactions">All transactions</a></div>
+      <% if (!recent || !recent.length) { %>
+      <div class="empty">No payments yet.</div>
+      <% } else { %>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Payment</th><th>Member</th><th>Item</th><th class="t-right">Amount</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            <% recent.forEach(function (p) { %>
+            <tr>
+              <td class="mono t-nowrap">PAY-<%= p.id %><div class="muted"><%= p.kind %></div></td>
+              <td><%= p.user_name %><div class="muted"><%= p.user_email %></div></td>
+              <td><%= p.summary ? p.summary.title : '—' %></td>
+              <td class="t-right"><%= fmt.peso(p.amount_cents) %></td>
+              <td><span class="badge badge-<%= p.status === 'approved' ? 'success' : p.status === 'rejected' ? 'danger' : p.status === 'cancelled' ? 'danger' : 'warn' %>"><%= p.status %></span></td>
+              <td class="t-right"><a class="btn btn-outline btn-sm" href="/admin/payments/<%= p.id %>">Review</a></td>
+            </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+      <% } %>
+    </div>
+
+    <div class="card card-pad">
+      <div class="between"><h3>Recent Admin Actions</h3><a class="btn btn-outline btn-sm" href="/admin/audit">Full audit log</a></div>
+      <% if (!recentAudit || !recentAudit.length) { %>
+      <div class="empty">No admin actions recorded yet.</div>
+      <% } else { %>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Action</th><th>Admin</th><th>Details</th><th>Date &amp; Time</th></tr></thead>
+          <tbody>
+            <% recentAudit.forEach(function (a) { %>
+            <tr>
+              <td><%= a.action %><div class="muted"><%= a.entity || '' %> <%= a.entity_id || '' %></div></td>
+              <td><%= a.admin_email || ('#' + a.admin_id) %></td>
+              <td><%= a.details || '—' %></td>
+              <td class="t-nowrap"><%= fmt.fmtDate(a.created_at) %></td>
+            </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+      <% } %>
+    </div>
+  </div>
+</main>
+<%- include('../partials/foot') %>

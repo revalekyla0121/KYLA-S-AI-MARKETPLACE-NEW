@@ -1,0 +1,57 @@
+<%- include('../partials/head', { title: title }) %>
+<%- include('../partials/nav') %>
+<%- include('../partials/flash') %>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Admin · Payments</div>
+      <h1>Payments Review</h1>
+      <p class="sub">Subscription payments, product order payments and deposit records. Open a payment to view the uploaded receipt and approve or reject it manually — never automatically.</p>
+    </div>
+    <div class="page-actions"><a class="btn btn-ghost" href="/admin">← Admin Dashboard</a></div>
+  </div>
+
+  <%- include('../partials/adminnav') %>
+
+  <div class="tabs">
+    <% ['pending', 'approved', 'rejected', 'cancelled'].forEach(function (s) { %>
+    <a class="tab <%= status === s ? 'active' : '' %>" href="/admin/payments?status=<%= s %><%= kind ? ('&kind=' + kind) : '' %>"><%= s.charAt(0).toUpperCase() + s.slice(1) %></a>
+    <% }); %>
+  </div>
+  <div class="chips">
+    <a class="chip <%= !kind ? 'active' : '' %>" href="/admin/payments?status=<%= status %>"><%= status.charAt(0).toUpperCase() + status.slice(1) %> · All</a>
+    <a class="chip <%= kind === 'subscription' ? 'active' : '' %>" href="/admin/payments?status=<%= status %>&kind=subscription">Subscriptions</a>
+    <a class="chip <%= kind === 'order' ? 'active' : '' %>" href="/admin/payments?status=<%= status %>&kind=order">Product Orders</a>
+    <a class="chip <%= kind === 'deposit' ? 'active' : '' %>" href="/admin/payments?status=<%= status %>&kind=deposit">Deposits</a>
+  </div>
+
+  <div class="card">
+    <% if (!rows || !rows.length) { %>
+    <div class="empty">No <%= status %> payments<%= kind ? (' of kind ' + kind) : '' %>.</div>
+    <% } else { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Payment</th><th>Member</th><th>Item / Purpose</th><th class="t-right">Amount</th><th>Method</th><th>Receipt</th><th>Status</th><th>Date</th><th></th></tr></thead>
+        <tbody>
+          <% rows.forEach(function (p) { %>
+          <tr>
+            <td class="mono t-nowrap">PAY-<%= p.id %><div class="muted"><%= p.kind %></div></td>
+            <td><%= p.user_name %><div class="muted"><%= p.user_email %></div></td>
+            <td><%= p.summary ? p.summary.title : '—' %></td>
+            <td class="t-right"><strong><%= fmt.peso(p.amount_cents) %></strong></td>
+            <td><%= p.method || '—' %></td>
+            <td><%= p.receipt_path ? '✅ Uploaded' : '—' %></td>
+            <td><span class="badge badge-<%= p.status === 'approved' ? 'success' : p.status === 'rejected' ? 'danger' : p.status === 'cancelled' ? 'danger' : 'warn' %>"><%= p.status %></span></td>
+            <td class="t-nowrap"><%= fmt.fmtDate(p.created_at) %></td>
+            <td class="t-right"><a class="btn btn-outline btn-sm" href="/admin/payments/<%= p.id %>">Review →</a></td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+  <p class="hint">Deposits also appear under <a href="/admin/deposits">Pending Deposits</a> with dedicated approval controls.</p>
+</main>
+<%- include('../partials/foot') %>

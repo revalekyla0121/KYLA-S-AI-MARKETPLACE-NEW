@@ -1,0 +1,77 @@
+<%- include('../partials/head', { title: title }) %>
+<%- include('../partials/nav') %>
+<%- include('../partials/flash') %>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Admin · Withdrawals</div>
+      <h1>Withdrawal Requests</h1>
+      <p class="sub">Review payout requests (5% withdrawal fee). Approving marks the payout approved; rejecting returns the held amount to the member's available balance. Amounts are never deducted twice.</p>
+    </div>
+    <div class="page-actions"><a class="btn btn-ghost" href="/admin">← Admin Dashboard</a></div>
+  </div>
+
+  <%- include('../partials/adminnav') %>
+
+  <div class="tabs">
+    <% ['pending', 'approved', 'rejected'].forEach(function (s) { %>
+    <a class="tab <%= status === s ? 'active' : '' %>" href="/admin/withdrawals?status=<%= s %>"><%= s.charAt(0).toUpperCase() + s.slice(1) %></a>
+    <% }); %>
+  </div>
+
+  <% if (!rows || !rows.length) { %>
+  <div class="card"><div class="empty">No <%= status %> withdrawal requests.</div></div>
+  <% } else { %>
+    <% rows.forEach(function (w) { %>
+    <div class="card card-pad">
+      <div class="between">
+        <div>
+          <h3 class="mt0">WDR-<%= w.id %> · <%= w.user_name %> <span class="muted">(<%= w.user_email %>)</span></h3>
+          <span class="badge badge-<%= w.status === 'approved' ? 'success' : w.status === 'pending' ? 'warn' : 'danger' %>"><%= w.status %></span>
+          <span class="muted"> · Requested <%= fmt.fmtDate(w.created_at) %></span>
+        </div>
+        <div class="amount-hero" style="font-size:1.4rem"><%= fmt.peso(w.net_cents) %> <span class="muted" style="font-size:.8rem">net payout</span></div>
+      </div>
+
+      <div class="grid grid-2 mt8">
+        <div class="acct-details">
+          <div class="kv"><span class="k">Gross amount</span><span class="v"><strong><%= fmt.peso(w.amount_cents) %></strong></span></div>
+          <div class="kv"><span class="k">Withdrawal fee (5%)</span><span class="v">−<%= fmt.peso(w.fee_cents) %></span></div>
+          <div class="kv"><span class="k">Net payout</span><span class="v"><strong><%= fmt.peso(w.net_cents) %></strong></span></div>
+        </div>
+        <div class="acct-details">
+          <div class="kv"><span class="k">Method</span><span class="v"><%= w.method %></span></div>
+          <div class="kv"><span class="k">Account name</span><span class="v"><%= w.account_name %></span></div>
+          <div class="kv"><span class="k">Account / Mobile number</span><span class="v"><%= w.account_number %></span></div>
+          <div class="kv"><span class="k">Admin note</span><span class="v"><%= w.admin_note || '—' %></span></div>
+          <div class="kv"><span class="k">Reviewed</span><span class="v"><%= w.reviewed_at ? fmt.fmtDate(w.reviewed_at) : '—' %></span></div>
+        </div>
+      </div>
+
+      <% if (w.status === 'pending') { %>
+      <div class="grid grid-2 mt16">
+        <form method="post" action="/admin/withdrawals/<%= w.id %>/approve" data-confirm="Approve WDR-<%= w.id %> payout of <%= fmt.peso(w.net_cents) %>?">
+          <input type="hidden" name="_csrf" value="<%= csrf() %>">
+          <div class="field">
+            <label for="wn-a-<%= w.id %>">Approval note (optional)</label>
+            <input class="input" id="wn-a-<%= w.id %>" name="note" type="text" maxlength="500" placeholder="e.g. Sent via GCash ref 12345">
+          </div>
+          <button class="btn btn-primary" type="submit">✅ Approve Withdrawal</button>
+        </form>
+        <form method="post" action="/admin/withdrawals/<%= w.id %>/reject" data-confirm="Reject WDR-<%= w.id %> and return held funds?">
+          <input type="hidden" name="_csrf" value="<%= csrf() %>">
+          <div class="field">
+            <label for="wn-r-<%= w.id %>">Rejection reason (required)</label>
+            <input class="input" id="wn-r-<%= w.id %>" name="note" type="text" maxlength="500" required placeholder="e.g. Account number invalid">
+          </div>
+          <button class="btn btn-danger" type="submit">❌ Reject Withdrawal</button>
+        </form>
+      </div>
+      <% } %>
+    </div>
+    <% }); %>
+  <% } %>
+  <p class="hint">All withdrawal approvals and rejections are written to the audit log with your administrator ID, date and time, and the member is notified by email and in-app notification.</p>
+</main>
+<%- include('../partials/foot') %>

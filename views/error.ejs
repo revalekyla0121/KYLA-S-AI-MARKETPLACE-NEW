@@ -1,0 +1,21 @@
+<%- include('partials/head', { title: title }) %>
+<%- include('partials/nav') %>
+<%- include('partials/flash') %>
+
+<main class="page">
+  <div class="card card-pad" style="max-width: 640px; margin: 40px auto; text-align: center;">
+    <div class="eyebrow">Error <%= code %></div>
+    <h1><%= code === 404 ? 'Page not found' : code === 403 ? 'Access denied' : 'Something went wrong' %></h1>
+    <p class="sub"><%= message %></p>
+    <div class="page-actions" style="justify-content:center">
+      <% if (user) { %>
+        <a class="btn btn-primary" href="/dashboard">Back to Dashboard</a>
+        <a class="btn btn-outline" href="/marketplace">Marketplace</a>
+      <% } else { %>
+        <a class="btn btn-primary" href="/login">Member Login</a>
+        <a class="btn btn-outline" href="/">Home</a>
+      <% } %>
+    </div>
+  </div>
+</main>
+<%- include('partials/foot') %>

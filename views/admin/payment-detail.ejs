@@ -1,0 +1,159 @@
+<%- include('../partials/head', { title: title }) %>
+<%- include('../partials/nav') %>
+<%- include('../partials/flash') %>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Admin · Payment Review</div>
+      <h1><%= summary ? summary.title : ('Payment PAY-' + p.id) %></h1>
+      <p class="sub">Payment <span class="mono">PAY-<%= p.id %></span> · <%= p.kind %> · created <%= fmt.fmtDate(p.created_at) %></p>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn-ghost" href="/admin/payments">← Payments</a>
+      <% if (p.kind === 'deposit') { %><a class="btn btn-ghost" href="/admin/deposits">Pending Deposits</a><% } %>
+    </div>
+  </div>
+
+  <section class="hero-banner dash-welcome">
+    <div class="hero-cta">
+      <div class="eyebrow">Payment Status</div>
+      <% var st = p.status; %>
+      <h2><span class="badge badge-<%= st === 'approved' ? 'success' : st === 'rejected' ? 'danger' : st === 'cancelled' ? 'danger' : 'warn' %>"><%= st.toUpperCase() %></span></h2>
+      <div class="amount-hero"><%= fmt.peso(p.amount_cents) %></div>
+      <p class="sub">Member: <strong><%= p.user_name %></strong> (<%= p.user_email %>)</p>
+    </div>
+  </section>
+
+  <div class="grid grid-2">
+    <div class="card card-pad">
+      <h3>Payment Details</h3>
+      <div class="acct-details">
+        <div class="kv"><span class="k">Payment ID</span><span class="v mono">PAY-<%= p.id %></span></div>
+        <div class="kv"><span class="k">Kind</span><span class="v"><%= p.kind %></span></div>
+        <div class="kv"><span class="k">Item / Purpose</span><span class="v"><%= summary ? summary.title : '—' %></span></div>
+        <div class="kv"><span class="k">Exact amount</span><span class="v"><strong><%= fmt.peso(p.amount_cents) %></strong></span></div>
+        <div class="kv"><span class="k">Member</span><span class="v"><%= p.user_name %> (<%= p.user_email %>)</span></div>
+        <div class="kv"><span class="k">Payment method</span><span class="v"><%= p.method || 'Not selected' %></span></div>
+        <div class="kv"><span class="k">Status</span><span class="v"><%= st %></span></div>
+        <div class="kv"><span class="k">Created</span><span class="v"><%= fmt.fmtDate(p.created_at) %></span></div>
+        <div class="kv"><span class="k">Reviewed</span><span class="v"><%= p.reviewed_at ? fmt.fmtDate(p.reviewed_at) : '—' %></span></div>
+        <div class="kv"><span class="k">Admin note</span><span class="v"><%= p.admin_note || '—' %></span></div>
+      </div>
+      <% if (summary && summary.details && summary.details.length) { %>
+      <h4 class="mt16">Included</h4>
+      <ul class="plan-perks"><% summary.details.forEach(function (d) { %><li><%= d %></li><% }); %></ul>
+      <% } %>
+      <% if (p.kind === 'subscription') { %>
+      <div class="alert-banner mt16">
+        Approving activates the <strong>Pro subscription</strong> with the correct duration (7 days, 30 days, or Lifetime with no expiration date), sends the subscription access file and confirmation email, updates subscription status and records the transaction. Duplicate approvals are blocked by the ledger.
+      </div>
+      <% } %>
+      <% if (p.kind === 'order') { %>
+      <h3 class="mt16">Order #<%= p.ref_id %> — <%= order ? order.status : '—' %></h3>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Product</th><th>Seller</th><th class="t-right">Price</th></tr></thead>
+          <tbody>
+            <% orderItems.forEach(function (it) { %>
+            <tr>
+              <td><%= it.product_name %> <span class="muted">(#<%= it.product_id %>)</span></td>
+              <td><%= it.seller_email %> <span class="muted">(#<%= it.seller_id %>)</span></td>
+              <td class="t-right"><%= fmt.peso(it.price_cents) %></td>
+            </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+      <div class="summary-line summary-total"><span>Order total</span><span><strong><%= fmt.peso(order ? order.total_cents : p.amount_cents) %></strong></span></div>
+      <% } %>
+      <% if (p.kind === 'deposit') { %>
+      <div class="alert-banner mt16">Approving credits the deposit to the member's available wallet balance (0% deposit fee) and records it under Deposits in the ledger. Deposits are never counted as Sales or Referral Earnings.</div>
+      <% } %>
+    </div>
+
+    <div>
+      <div class="card card-pad">
+        <h3>Uploaded Payment Receipt</h3>
+        <% if (p.receipt_path) { %>
+        <div class="receipt-shot">
+          <img src="/files/receipt/<%= p.id %>" alt="Uploaded receipt for PAY-<%= p.id %>">
+        </div>
+        <p class="hint mb0">File: <strong><%= p.receipt_name || 'receipt' %></strong> — served privately to the paying member and administrators only.</p>
+        <% } else { %>
+        <div class="lock-placeholder">
+          <div class="empty">No receipt has been uploaded yet. You can still review the record, but approve only after verifying the payment.</div>
+        </div>
+        <% } %>
+      </div>
+
+      <% if (st === 'pending') { %>
+      <div class="card card-pad mt16">
+        <h3>Approve Payment</h3>
+        <p class="hint">Verify the receipt and the exact amount, then approve. A note is optional for approvals.</p>
+        <form method="post" action="/admin/payments/<%= p.id %>/approve" data-confirm="Approve PAY-<%= p.id %> for <%= fmt.peso(p.amount_cents) %>?">
+          <input type="hidden" name="_csrf" value="<%= csrf() %>">
+          <div class="field">
+            <label for="approve-note">Internal review note (optional)</label>
+            <input class="input" id="approve-note" name="note" type="text" maxlength="500" placeholder="e.g. Receipt number verified">
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-primary btn-lg" type="submit">✅ Approve Payment</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card card-pad mt16">
+        <h3>Reject Payment</h3>
+        <p class="hint">A short reason is required — the member is notified and can submit a new payment.</p>
+        <form method="post" action="/admin/payments/<%= p.id %>/reject" data-confirm="Reject PAY-<%= p.id %>?">
+          <input type="hidden" name="_csrf" value="<%= csrf() %>">
+          <div class="field">
+            <label for="reject-note">Reason for rejection (required)</label>
+            <input class="input" id="reject-note" name="note" type="text" maxlength="500" required placeholder="e.g. Receipt unclear or amount mismatch">
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-danger btn-lg" type="submit">❌ Reject Payment</button>
+          </div>
+        </form>
+      </div>
+      <% } %>
+
+      <div class="card card-pad mt16">
+        <h3>Internal Review Note</h3>
+        <form method="post" action="/admin/payments/<%= p.id %>/note">
+          <input type="hidden" name="_csrf" value="<%= csrf() %>">
+          <div class="field">
+            <label for="note">Note visible to administrators only</label>
+            <textarea class="input" id="note" name="note" rows="3" maxlength="500"><%= p.admin_note || '' %></textarea>
+          </div>
+          <button class="btn btn-outline" type="submit">Save Note</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title"><h2>Review History</h2></div>
+  <div class="card">
+    <% if (!history || !history.length) { %>
+    <div class="empty">No admin actions recorded for this payment yet.</div>
+    <% } else { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Action</th><th>Admin</th><th>Details</th><th>Date &amp; Time</th></tr></thead>
+        <tbody>
+          <% history.forEach(function (h) { %>
+          <tr>
+            <td><%= h.action %></td>
+            <td><%= h.admin_email || ('#' + h.admin_id) %></td>
+            <td><%= h.details || '—' %></td>
+            <td class="t-nowrap"><%= fmt.fmtDate(h.created_at) %></td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+</main>
+<%- include('../partials/foot') %>

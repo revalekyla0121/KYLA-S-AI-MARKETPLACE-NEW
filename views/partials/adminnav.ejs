@@ -1,0 +1,12 @@
+<div class="chips admin-nav" aria-label="Admin sections">
+  <a class="chip <%= currentPath === '/admin' ? 'active' : '' %>" href="/admin">Overview</a>
+  <a class="chip <%= currentPath.startsWith('/admin/payments') && !currentPath.startsWith('/admin/deposits') ? 'active' : '' %>" href="/admin/payments">Pending Payments</a>
+  <a class="chip <%= currentPath.startsWith('/admin/deposits') ? 'active' : '' %>" href="/admin/deposits">Pending Deposits</a>
+  <a class="chip <%= currentPath.startsWith('/admin/withdrawals') ? 'active' : '' %>" href="/admin/withdrawals">Pending Withdrawals</a>
+  <a class="chip <%= currentPath.startsWith('/admin/products') ? 'active' : '' %>" href="/admin/products">Pending Products</a>
+  <a class="chip <%= currentPath.startsWith('/admin/members') ? 'active' : '' %>" href="/admin/members">Members &amp; Sellers</a>
+  <a class="chip <%= currentPath.startsWith('/admin/transactions') ? 'active' : '' %>" href="/admin/transactions">Transactions</a>
+  <a class="chip <%= currentPath.startsWith('/admin/deliveries') ? 'active' : '' %>" href="/admin/deliveries">Deliveries</a>
+  <a class="chip <%= currentPath.startsWith('/admin/audit') ? 'active' : '' %>" href="/admin/audit">Audit Log</a>
+  <a class="chip <%= currentPath.startsWith('/admin/emails') ? 'active' : '' %>" href="/admin/emails">Emails</a>
+</div>
