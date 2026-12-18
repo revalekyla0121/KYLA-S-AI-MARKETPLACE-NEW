@@ -235,7 +235,7 @@ function approveWithdrawal(id, admin, note) {
       if (!w) return;
       if (w.status !== 'pending') { result = { ok: false, message: `Withdrawal is already ${w.status}.` }; return; }
       db.prepare("UPDATE withdrawals SET status='approved', admin_note=?, reviewed_by=?, reviewed_at=? WHERE id=? AND status='pending'").run(note || '', admin.id, t, w.id);
-      if (w.ledger_id) db.prepare("UPDATE ledger SET status='approved', approved_at=?, approved_by=?, admin_note=PENDING WHERE id=?").run(t, admin.id, w.ledger_id);
+      if (w.ledger_id) db.prepare("UPDATE ledger SET status='approved', approved_at=?, approved_by=? WHERE id=?").run(t, admin.id, w.ledger_id);
       const u = db.prepare('SELECT * FROM users WHERE id = ?').get(w.user_id);
       const m = C.methodByKey(w.method);
       M.notify(w.user_id, 'Withdrawal Approved', `Your withdrawal of ${U.peso(w.amount_cents)} (net ${U.peso(w.net_cents)} after 5% fee) has been approved and is being released via ${m ? m.label : w.method}.`, '/transactions?category=Withdrawals');
