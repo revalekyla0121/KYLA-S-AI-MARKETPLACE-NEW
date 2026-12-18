@@ -1,0 +1,64 @@
+<%- include('../partials/head', { title: title }) %>
+<%- include('../partials/nav') %>
+<%- include('../partials/flash') %>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Admin · Ledger</div>
+      <h1>All Transactions</h1>
+      <p class="sub">Every ledger entry across all members: sales, referrals, purchases, deposits, withdrawals and subscription transactions. Administrators see all records; members only see their own.</p>
+    </div>
+    <div class="page-actions"><a class="btn btn-ghost" href="/admin">← Admin Dashboard</a></div>
+  </div>
+
+  <%- include('../partials/adminnav') %>
+
+  <div class="card card-pad">
+    <form method="get" action="/admin/transactions" class="filter-bar">
+      <input class="input" type="search" name="q" value="<%= q %>" placeholder="Search txn ID, email, description or reference…">
+      <select class="input" name="category">
+        <option value="">All categories</option>
+        <% categories.forEach(function (c) { %><option value="<%= c %>" <%= cat === c ? 'selected' : '' %>><%= c %></option><% }); %>
+      </select>
+      <select class="input" name="status">
+        <option value="">All statuses</option>
+        <% ['approved', 'pending', 'rejected'].forEach(function (s) { %><option value="<%= s %>" <%= status === s ? 'selected' : '' %>><%= s %></option><% }); %>
+      </select>
+      <button class="btn btn-primary" type="submit">Apply</button>
+      <% if (q || cat || status) { %><a class="btn btn-ghost" href="/admin/transactions">Clear</a><% } %>
+    </form>
+  </div>
+
+  <div class="card mt16">
+    <% if (!rows || !rows.length) { %>
+    <div class="empty">No transactions match these filters.</div>
+    <% } else { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Transaction ID</th><th>Member</th><th>Category</th><th>Type</th><th>Description</th><th class="t-right">Gross</th><th class="t-right">Fee</th><th class="t-right">Net</th><th>Method</th><th>Status</th><th>Reference</th><th>Date &amp; Time</th></tr></thead>
+        <tbody>
+          <% rows.forEach(function (t) { %>
+          <tr>
+            <td class="mono t-nowrap"><%= t.txn_id %></td>
+            <td><%= t.user_name || '—' %><div class="muted"><%= t.user_email || '' %></div></td>
+            <td><%= t.category %></td>
+            <td><%= t.type %></td>
+            <td><%= t.description || '—' %></td>
+            <td class="t-right <%= t.direction === 'out' ? 'amt-out' : 'amt-in' %>"><%= t.direction === 'out' ? '−' : '' %><%= fmt.peso(t.gross_cents) %></td>
+            <td class="t-right"><%= fmt.peso(t.fee_cents) %></td>
+            <td class="t-right"><strong><%= fmt.peso(t.net_cents) %></strong></td>
+            <td><%= t.method || '—' %></td>
+            <td><span class="badge badge-<%= t.status === 'approved' ? 'success' : t.status === 'rejected' ? 'danger' : 'warn' %>"><%= t.status %></span></td>
+            <td><%= t.reference || ('#' + (t.related_id || '—')) %></td>
+            <td class="t-nowrap"><%= fmt.fmtDate(t.created_at) %></td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+  <p class="hint">Showing up to 500 recent entries. Ledger rows carry unique transaction IDs and record gross amount, fee and net separately so no credit or deduction is double-counted.</p>
+</main>
+<%- include('../partials/foot') %>

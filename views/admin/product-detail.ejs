@@ -1,0 +1,132 @@
+<%- include('../partials/head', { title: title }) %>
+<%- include('../partials/nav') %>
+<%- include('../partials/flash') %>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Admin · Product Review</div>
+      <h1><%= p.name %></h1>
+      <p class="sub">Product #<%= p.id %> · by <strong><%= p.seller_name %></strong> (<%= p.seller_email %>) · submitted <%= fmt.fmtDate(p.created_at) %></p>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn-ghost" href="/admin/products">← Products</a>
+      <% if (p.status === 'approved') { %><a class="btn btn-outline" href="/product/<%= p.id %>">View live listing</a><% } %>
+    </div>
+  </div>
+
+  <% var st = p.status; %>
+  <div class="card card-pad">
+    <div class="between">
+      <div>
+        <span class="badge badge-<%= st === 'approved' ? 'success' : st === 'rejected' ? 'danger' : 'warn' %>"><%= st.toUpperCase() %></span>
+        <% if (p.reviewed_at) { %><span class="muted"> · reviewed <%= fmt.fmtDate(p.reviewed_at) %></span><% } %>
+      </div>
+      <div class="price-now" style="font-size:1.4rem"><%= fmt.peso(p.price_cents) %>
+        <% if (p.original_price_cents && p.original_price_cents > p.price_cents) { %><span class="price-old"><%= fmt.peso(p.original_price_cents) %></span><% } %>
+      </div>
+    </div>
+
+    <div class="detail-grid mt16">
+      <div>
+        <% if (images && images.length) { %>
+        <div class="gallery-main"><img id="gallery-main" src="<%= images[0].path %>" alt="<%= p.name %> preview"></div>
+        <% if (images.length > 1) { %>
+        <div class="gallery-thumbs">
+          <% images.forEach(function (im, i) { %>
+          <button type="button" data-gallery-thumb="<%= im.id %>" data-src="<%= im.path %>" aria-label="Show preview <%= i + 1 %>" class="<%= i === 0 ? 'active' : '' %>"><img src="<%= im.path %>" alt=""></button>
+          <% }); %>
+        </div>
+        <% } %>
+        <% } else { %>
+        <div class="gallery-main"><div class="m-logo">AI</div></div>
+        <% } %>
+      </div>
+
+      <aside>
+        <div class="card card-pad">
+          <h3 class="mt0">Listing Details</h3>
+          <div class="acct-details">
+            <div class="kv"><span class="k">Category</span><span class="v"><%= p.category %></span></div>
+            <div class="kv"><span class="k">Tags</span><span class="v"><%= p.tags || '—' %></span></div>
+            <div class="kv"><span class="k">Demo / preview link</span><span class="v"><%= p.demo_url ? p.demo_url : '—' %></span></div>
+            <div class="kv"><span class="k">Sales</span><span class="v"><%= p.sales_count %></span></div>
+            <div class="kv"><span class="k">Review note</span><span class="v"><%= p.review_note || '—' %></span></div>
+          </div>
+          <h4>Description</h4>
+          <p class="hint" style="white-space:pre-wrap"><%= p.description %></p>
+        </div>
+
+        <div class="card card-pad mt16">
+          <h3>Seller Uploaded Files (private)</h3>
+          <div class="file-list">
+            <% (files || []).forEach(function (f) { %>
+            <div class="between upload-item">
+              <div>
+                <strong><%= f.original_name %></strong>
+                <div class="muted"><%= f.kind === 'product' ? 'Digital product file' : 'Profile / supporting file' %> · <%= Math.max(1, Math.round(f.size / 1024)) %> KB</div>
+              </div>
+              <a class="btn btn-outline btn-sm" href="/seller-files/<%= f.id %>" target="_blank" rel="noopener">Inspect</a>
+            </div>
+            <% }); %>
+            <% if (!files || !files.length) { %><div class="empty">No files uploaded for this product.</div><% } %>
+          </div>
+          <p class="hint mb0">These files stay private. Customers receive them only after their purchase payment is approved.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <% if (st === 'pending') { %>
+  <div class="grid grid-2 mt16">
+    <div class="card card-pad">
+      <h3>✅ Approve &amp; Publish</h3>
+      <p class="hint">Approving publishes the product to the marketplace immediately and notifies the seller by email and in-app notification.</p>
+      <form method="post" action="/admin/products/<%= p.id %>/approve" data-confirm="Approve and publish '<%= p.name %>'?">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <div class="field">
+          <label for="ap-note">Approval note (optional)</label>
+          <input class="input" id="ap-note" name="note" type="text" maxlength="500" placeholder="Optional message to the seller">
+        </div>
+        <button class="btn btn-primary btn-lg" type="submit">Approve &amp; Publish</button>
+      </form>
+    </div>
+    <div class="card card-pad">
+      <h3>❌ Reject Submission</h3>
+      <p class="hint">A reason is required. The seller is notified and can edit the listing to resubmit for review.</p>
+      <form method="post" action="/admin/products/<%= p.id %>/reject" data-confirm="Reject '<%= p.name %>'?">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <div class="field">
+          <label for="rj-note">Reason for rejection (required)</label>
+          <input class="input" id="rj-note" name="note" type="text" maxlength="500" required placeholder="e.g. Preview image unclear">
+        </div>
+        <button class="btn btn-danger btn-lg" type="submit">Reject Product</button>
+      </form>
+    </div>
+  </div>
+  <% } %>
+
+  <div class="section-title"><h2>Review History</h2></div>
+  <div class="card">
+    <% if (!history || !history.length) { %>
+    <div class="empty">No admin actions recorded for this product yet.</div>
+    <% } else { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Action</th><th>Admin</th><th>Details</th><th>Date &amp; Time</th></tr></thead>
+        <tbody>
+          <% history.forEach(function (h) { %>
+          <tr>
+            <td><%= h.action %></td>
+            <td><%= h.admin_email || ('#' + h.admin_id) %></td>
+            <td><%= h.details || '—' %></td>
+            <td class="t-nowrap"><%= fmt.fmtDate(h.created_at) %></td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+</main>
+<%- include('../partials/foot') %>

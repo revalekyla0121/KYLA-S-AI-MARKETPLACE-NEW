@@ -1,0 +1,51 @@
+<%- include('../partials/head', { title: title }) %>
+<%- include('../partials/nav') %>
+<%- include('../partials/flash') %>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Admin · Products</div>
+      <h1>Product Approvals</h1>
+      <p class="sub">Every new or edited seller product must be reviewed by an administrator before it is published. Unapproved products are never visible in the marketplace.</p>
+    </div>
+    <div class="page-actions"><a class="btn btn-ghost" href="/admin">← Admin Dashboard</a></div>
+  </div>
+
+  <%- include('../partials/adminnav') %>
+
+  <div class="tabs">
+    <% ['pending', 'approved', 'rejected', 'all'].forEach(function (s) { %>
+    <a class="tab <%= status === s ? 'active' : '' %>" href="/admin/products?status=<%= s %>"><%= s.charAt(0).toUpperCase() + s.slice(1) %></a>
+    <% }); %>
+  </div>
+
+  <% if (!rows || !rows.length) { %>
+  <div class="card"><div class="empty">No <%= status %> products.</div></div>
+  <% } else { %>
+  <div class="grid grid-3">
+    <% rows.forEach(function (p) { %>
+    <div class="product-card">
+      <div class="pc-img">
+        <% if (p.image) { %><img src="<%= p.image %>" alt="<%= p.name %>" loading="lazy"><% } else { %><div class="m-logo">AI</div><% } %>
+      </div>
+      <div class="pc-body">
+        <div class="pc-title"><%= p.name %></div>
+        <div class="muted">by <%= p.seller_name %> (<%= p.seller_email %>)</div>
+        <div class="pc-price-row">
+          <span class="price-now"><%= fmt.peso(p.price_cents) %></span>
+          <span class="badge badge-<%= p.status === 'approved' ? 'success' : p.status === 'rejected' ? 'danger' : 'warn' %>"><%= p.status %></span>
+        </div>
+        <div class="muted"><%= p.category %> · <%= p.file_count %> private file(s) · submitted <%= fmt.fmtDate(p.created_at) %></div>
+        <% if (p.review_note) { %><div class="muted">Review note: <%= p.review_note %></div><% } %>
+        <div class="pc-actions">
+          <a class="btn btn-primary btn-sm btn-block" href="/admin/products/<%= p.id %>">Open Review →</a>
+        </div>
+      </div>
+    </div>
+    <% }); %>
+  </div>
+  <% } %>
+  <p class="hint">Opening a product shows its full description, preview gallery, tags, demo link and the private seller-uploaded files (product files + profile files). Private files stay inaccessible to customers until purchase payment approval.</p>
+</main>
+<%- include('../partials/foot') %>

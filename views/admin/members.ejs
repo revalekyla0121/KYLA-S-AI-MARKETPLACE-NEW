@@ -1,0 +1,68 @@
+<%- include('../partials/head', { title: title }) %>
+<%- include('../partials/nav') %>
+<%- include('../partials/flash') %>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Admin · People</div>
+      <h1>Members &amp; Sellers</h1>
+      <p class="sub">Manage members, review seller listings, subscription status and wallet totals. Role changes are recorded in the audit log.</p>
+    </div>
+    <div class="page-actions"><a class="btn btn-ghost" href="/admin">← Admin Dashboard</a></div>
+  </div>
+
+  <%- include('../partials/adminnav') %>
+
+  <div class="card card-pad">
+    <form method="get" action="/admin/members" class="filter-bar">
+      <input class="input" type="search" name="q" value="<%= q %>" placeholder="Search by name or email…">
+      <button class="btn btn-primary" type="submit">Search</button>
+      <% if (q) { %><a class="btn btn-ghost" href="/admin/members">Clear</a><% } %>
+    </form>
+  </div>
+
+  <div class="card mt16">
+    <% if (!rows || !rows.length) { %>
+    <div class="empty">No members found<%= q ? (' for "' + q + '"') : '' %>.</div>
+    <% } else { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Member</th><th>Role</th><th class="t-right">Wallet</th><th class="t-right">Sales</th><th class="t-right">Referral</th><th>Subscription</th><th>Activity</th><th>Joined</th><th>Change role</th></tr></thead>
+        <tbody>
+          <% rows.forEach(function (u) { %>
+          <tr>
+            <td><strong><%= u.name %></strong><div class="muted"><%= u.email %></div><div class="muted mono"><%= u.referral_code %></div></td>
+            <td><span class="badge badge-<%= u.role === 'admin' ? 'pink' : 'info' %>"><%= u.role %></span></td>
+            <td class="t-right"><strong><%= fmt.peso(u.wallet.available) %></strong></td>
+            <td class="t-right"><%= fmt.peso(u.wallet.sales) %></td>
+            <td class="t-right"><%= fmt.peso(u.wallet.referral) %></td>
+            <td>
+              <% if (u.sub && (u.sub.isPro || u.sub.status === 'active')) { %>
+                <span class="badge badge-success"><%= u.sub.plan_name || 'Pro' %></span>
+                <div class="muted"><%= u.sub.expires_at ? ('until ' + fmt.fmtDate(u.sub.expires_at)) : 'Lifetime' %></div>
+              <% } else { %>
+                <span class="badge badge-muted">Free</span>
+              <% } %>
+            </td>
+            <td><%= u.product_count %> products<div class="muted"><%= u.purchase_count %> purchases · <%= u.referral_count %> referrals</div></td>
+            <td class="t-nowrap"><%= fmt.fmtDate(u.created_at) %></td>
+            <td>
+              <% if (u.id !== user.id && u.email !== config.ADMIN_EMAIL) { %>
+              <form method="post" action="/admin/members/<%= u.id %>/role" data-confirm="Change role for <%= u.email %> to <%= u.role === 'admin' ? 'member' : 'admin' %>?">
+                <input type="hidden" name="_csrf" value="<%= csrf() %>">
+                <input type="hidden" name="role" value="<%= u.role === 'admin' ? 'member' : 'admin' %>">
+                <button class="btn btn-outline btn-sm" type="submit"><%= u.role === 'admin' ? 'Make member' : 'Make admin' %></button>
+              </form>
+              <% } else { %><span class="muted">—</span><% } %>
+            </td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+  <p class="hint">Showing up to 300 accounts. The primary administrator account and your own account cannot be demoted.</p>
+</main>
+<%- include('../partials/foot') %>
