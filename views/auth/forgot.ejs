@@ -1,0 +1,48 @@
+<%- include('../partials/head', { title: title, bodyClass: 'auth-body' }) %>
+<div class="auth-page">
+  <div class="auth-shell">
+    <a class="auth-brand brand" href="/login">
+      <span class="brand-badge"><img src="/assets/img/mascot.png" alt="Kyla's AI Marketplace"></span>
+      <span class="brand-text"><b>KYLA'S AI MARKETPLACE</b><span>Digital Products &amp; AI Tools</span></span>
+    </a>
+    <div class="auth-grid">
+      <section class="auth-hero">
+        <span class="kicker">Account Recovery</span>
+        <h1>Forgot Your Password?</h1>
+        <p>No worries — enter your registered email and we'll send you a secure, single-use password reset link that expires in 1 hour.</p>
+        <div class="auth-hero-art"><img src="/assets/img/mascot.png" alt="Kyla's AI Marketplace character artwork"></div>
+        <ul class="auth-features">
+          <li>Reset links expire after 60 minutes</li>
+          <li>Links can only be used once</li>
+          <li>Your password is never sent by email</li>
+        </ul>
+      </section>
+      <section class="auth-card" aria-label="Forgot password">
+        <h2>Forgot Password</h2>
+        <p class="sub">Enter your account email below.</p>
+        <%- include('../partials/flash') %>
+        <form method="post" action="/forgot-password" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrf() %>">
+          <div class="field">
+            <label for="email">Email Address</label>
+            <input class="input" type="email" id="email" name="email" autocomplete="email" placeholder="you@email.com" required>
+          </div>
+          <button class="btn btn-primary btn-lg btn-block" type="submit">Send Reset Link</button>
+          <a class="btn btn-ghost btn-lg btn-block mt16" href="/login">Back to Log In</a>
+        </form>
+        <div class="auth-guidelines">
+          <h3>Need Help?</h3>
+          <ul>
+            <li>Check spam / promotions folders if the email doesn't arrive within a few minutes.</li>
+            <li>Use the same email you registered with.</li>
+            <li>Still stuck? Contact the administrator at <b>kylarevale6@gmail.com</b>.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+    <p class="auth-foot">© <%= new Date().getFullYear() %> KYLA'S AI MARKETPLACE · <a href="/login">Member Login</a></p>
+  </div>
+</div>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

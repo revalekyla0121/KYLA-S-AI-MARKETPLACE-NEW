@@ -1,0 +1,58 @@
+<%- include('../partials/head', { title: title, bodyClass: 'auth-body' }) %>
+<div class="auth-page">
+  <div class="auth-shell">
+    <a class="auth-brand brand" href="/login">
+      <span class="brand-badge"><img src="/assets/img/mascot.png" alt="Kyla's AI Marketplace"></span>
+      <span class="brand-text"><b>KYLA'S AI MARKETPLACE</b><span>Digital Products &amp; AI Tools</span></span>
+    </a>
+    <div class="auth-grid">
+      <section class="auth-hero">
+        <span class="kicker">Account Recovery</span>
+        <h1>Set a New Password.</h1>
+        <p>Choose a strong password you haven't used before. You will be logged out of all sessions and can log in again right after.</p>
+        <div class="auth-hero-art"><img src="/assets/img/mascot.png" alt="Kyla's AI Marketplace character artwork"></div>
+        <ul class="auth-features">
+          <li>Minimum 8 characters, with letters and numbers</li>
+          <li>Reset links are single-use and expire after 1 hour</li>
+          <li>Never share your new password with anyone</li>
+        </ul>
+      </section>
+      <section class="auth-card" aria-label="Reset password">
+        <h2>Reset Password</h2>
+        <%- include('../partials/flash') %>
+        <% if (!valid) { %>
+          <div class="alert-banner"><span>⚠️</span><div>This password reset link is invalid or has expired. Please request a new one.</div></div>
+          <a class="btn btn-primary btn-lg btn-block" href="/forgot-password">Request a New Link</a>
+          <a class="btn btn-ghost btn-lg btn-block mt16" href="/login">Back to Log In</a>
+        <% } else { %>
+          <p class="sub">Enter and confirm your new password below.</p>
+          <form method="post" action="/reset-password" novalidate>
+            <input type="hidden" name="_csrf" value="<%= csrf() %>">
+            <input type="hidden" name="token" value="<%= token %>">
+            <div class="field">
+              <label for="password">New Password</label>
+              <div class="pw-wrap">
+                <input class="input" type="password" id="password" name="password" autocomplete="new-password" placeholder="Min. 8 characters" data-pw-meter required>
+                <button class="pw-toggle" type="button" data-toggle-pw="password" aria-label="Show password">Show</button>
+              </div>
+              <div class="hint">Strength: <b data-pw-meter-out></b></div>
+            </div>
+            <div class="field">
+              <label for="confirm_password">Confirm New Password</label>
+              <div class="pw-wrap">
+                <input class="input" type="password" id="confirm_password" name="confirm_password" autocomplete="new-password" placeholder="Re-enter password" required>
+                <button class="pw-toggle" type="button" data-toggle-pw="confirm_password" aria-label="Show password">Show</button>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-lg btn-block" type="submit">Reset Password</button>
+            <a class="btn btn-ghost btn-lg btn-block mt16" href="/login">Back to Log In</a>
+          </form>
+        <% } %>
+      </section>
+    </div>
+    <p class="auth-foot">© <%= new Date().getFullYear() %> KYLA'S AI MARKETPLACE · <a href="/login">Member Login</a></p>
+  </div>
+</div>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

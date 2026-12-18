@@ -1,0 +1,81 @@
+<%- include('../partials/head', { title: title, bodyClass: 'auth-body' }) %>
+<div class="auth-page">
+  <div class="auth-shell">
+    <a class="auth-brand brand" href="/login">
+      <span class="brand-badge"><img src="/assets/img/mascot.png" alt="Kyla's AI Marketplace"></span>
+      <span class="brand-text"><b>KYLA'S AI MARKETPLACE</b><span>Digital Products &amp; AI Tools</span></span>
+    </a>
+
+    <div class="auth-grid">
+      <section class="auth-hero">
+        <span class="kicker">Welcome back, Kyla's Creator</span>
+        <h1>Discover. Create. Earn. With AI.</h1>
+        <p>Your all-in-one digital marketplace for AI prompts, templates, tools and creative bundles. Shop instantly, sell your own products, and grow with referrals.</p>
+        <div class="auth-hero-art">
+          <img src="/assets/img/mascot.png" alt="Kyla's AI Marketplace character artwork">
+        </div>
+        <ul class="auth-features">
+          <li>Instant access to AI prompts, templates &amp; digital tools</li>
+          <li>Sell your products — automatic delivery once payment is approved</li>
+          <li>Upgrade to Pro from ₱250 and go unlimited</li>
+          <li>Earn referral commissions when your invites go Pro</li>
+        </ul>
+      </section>
+
+      <section class="auth-card" aria-label="Member login">
+        <h2>Member Login</h2>
+        <p class="sub">Log in to your KYLA'S AI MARKETPLACE account.</p>
+
+        <%- include('../partials/flash') %>
+        <% if (typeof notice !== 'undefined' && notice === 'reset') { %>
+        <div class="flash flash-success" role="status"><span>Your password has been reset. Please log in with your new password.</span></div>
+        <% } else if (typeof notice !== 'undefined' && notice === 'logout') { %>
+        <div class="flash flash-info" role="status"><span>You have been logged out safely.</span></div>
+        <% } %>
+
+        <form method="post" action="/login" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrf() %>">
+          <input type="hidden" name="next" value="<%= typeof next !== 'undefined' ? next : '' %>">
+
+          <div class="field">
+            <label for="email">Email Address</label>
+            <input class="input" type="email" id="email" name="email" autocomplete="email" placeholder="you@email.com" required>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="pw-wrap">
+              <input class="input" type="password" id="password" name="password" autocomplete="current-password" placeholder="Enter your password" required>
+              <button class="pw-toggle" type="button" data-toggle-pw="password" aria-label="Show password">Show</button>
+            </div>
+          </div>
+
+          <div class="auth-row">
+            <label class="check"><input type="checkbox" name="remember" value="1"> Remember Me</label>
+            <a href="/forgot-password">Forgot Password?</a>
+          </div>
+
+          <button class="btn btn-primary btn-lg btn-block" type="submit">Log In</button>
+          <a class="btn btn-outline btn-lg btn-block mt16" href="/register<%= (typeof refCode !== 'undefined' && refCode) ? ('?ref=' + encodeURIComponent(refCode)) : '' %>">Create an Account</a>
+        </form>
+
+        <div class="auth-guidelines">
+          <h3>Member Login Guidelines</h3>
+          <ul>
+            <li>Use the email address you registered with.</li>
+            <li>Passwords are private — never share your login with anyone.</li>
+            <li>Password must be at least 8 characters with letters and numbers.</li>
+            <li>Tick <b>Remember Me</b> only on your personal device.</li>
+            <li>Forgot your password? Use the <b>Forgot Password?</b> link to reset it securely.</li>
+            <li>New here? Click <b>Create an Account</b> to join.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <p class="auth-foot">© <%= new Date().getFullYear() %> KYLA'S AI MARKETPLACE · <a href="/register">Create an Account</a></p>
+  </div>
+</div>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

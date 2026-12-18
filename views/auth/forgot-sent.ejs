@@ -1,0 +1,36 @@
+<%- include('../partials/head', { title: title, bodyClass: 'auth-body' }) %>
+<div class="auth-page">
+  <div class="auth-shell">
+    <a class="auth-brand brand" href="/login">
+      <span class="brand-badge"><img src="/assets/img/mascot.png" alt="Kyla's AI Marketplace"></span>
+      <span class="brand-text"><b>KYLA'S AI MARKETPLACE</b><span>Digital Products &amp; AI Tools</span></span>
+    </a>
+    <div class="auth-grid">
+      <section class="auth-hero">
+        <span class="kicker">Account Recovery</span>
+        <h1>Check Your Email.</h1>
+        <p>If an account exists for that address, a secure password reset link is on its way. The link expires in 1 hour and can only be used once.</p>
+        <div class="auth-hero-art"><img src="/assets/img/mascot.png" alt="Kyla's AI Marketplace character artwork"></div>
+      </section>
+      <section class="auth-card" aria-label="Email sent">
+        <h2>Check your email</h2>
+        <p class="sub">We sent password reset instructions to:</p>
+        <div class="summary-box mb16"><b><%= email %></b></div>
+        <div class="alert-banner info"><span>📬</span><div>Didn't receive it? Check your spam folder, make sure the email address is your registered one, or request a new link below.</div></div>
+        <a class="btn btn-primary btn-lg btn-block" href="/forgot-password">Send a New Link</a>
+        <a class="btn btn-ghost btn-lg btn-block mt16" href="/login">Back to Log In</a>
+        <div class="auth-guidelines">
+          <h3>Security Notes</h3>
+          <ul>
+            <li>Never share your reset link with anyone.</li>
+            <li>Kyla's AI Marketplace will never ask for your password.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+    <p class="auth-foot">© <%= new Date().getFullYear() %> KYLA'S AI MARKETPLACE · <a href="/login">Member Login</a></p>
+  </div>
+</div>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

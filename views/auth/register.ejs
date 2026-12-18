@@ -1,0 +1,90 @@
+<%- include('../partials/head', { title: title, bodyClass: 'auth-body' }) %>
+<div class="auth-page">
+  <div class="auth-shell">
+    <a class="auth-brand brand" href="/login">
+      <span class="brand-badge"><img src="/assets/img/mascot.png" alt="Kyla's AI Marketplace"></span>
+      <span class="brand-text"><b>KYLA'S AI MARKETPLACE</b><span>Digital Products &amp; AI Tools</span></span>
+    </a>
+
+    <div class="auth-grid">
+      <section class="auth-hero">
+        <span class="kicker">Join the Marketplace</span>
+        <h1>Start Buying, Selling &amp; Earning Today.</h1>
+        <p>Create your free member account. Shop AI prompts, templates and tools, list your own digital products for review, and earn referral commissions.</p>
+        <div class="auth-hero-art">
+          <img src="/assets/img/mascot.png" alt="Kyla's AI Marketplace character artwork">
+        </div>
+        <ul class="auth-features">
+          <li>Buy and download digital products instantly after approval</li>
+          <li>Seller tools with one 5% platform fee — no hidden charges</li>
+          <li>Wallet with deposits, withdrawals and a full transaction ledger</li>
+          <li>Referral program: earn 2% – 10% when your invites upgrade to Pro</li>
+        </ul>
+      </section>
+
+      <section class="auth-card" aria-label="Create an account">
+        <h2>Create an Account</h2>
+        <p class="sub">Membership is free. Your account is created instantly.</p>
+
+        <%- include('../partials/flash') %>
+
+        <form method="post" action="/register" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrf() %>">
+          <input type="hidden" name="next" value="<%= typeof next !== 'undefined' ? next : '' %>">
+
+          <div class="field">
+            <label for="name">Full Name</label>
+            <input class="input" type="text" id="name" name="name" autocomplete="name" placeholder="Juan Dela Cruz" maxlength="80" required>
+          </div>
+
+          <div class="field">
+            <label for="email">Email Address</label>
+            <input class="input" type="email" id="email" name="email" autocomplete="email" placeholder="you@email.com" required>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="password">Password</label>
+              <div class="pw-wrap">
+                <input class="input" type="password" id="password" name="password" autocomplete="new-password" placeholder="Min. 8 characters" data-pw-meter required>
+                <button class="pw-toggle" type="button" data-toggle-pw="password" aria-label="Show password">Show</button>
+              </div>
+              <div class="hint">At least 8 characters, letters and numbers. Strength: <b data-pw-meter-out></b></div>
+            </div>
+            <div class="field">
+              <label for="confirm_password">Confirm Password</label>
+              <div class="pw-wrap">
+                <input class="input" type="password" id="confirm_password" name="confirm_password" autocomplete="new-password" placeholder="Re-enter password" required>
+                <button class="pw-toggle" type="button" data-toggle-pw="confirm_password" aria-label="Show password">Show</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="ref_code">Referral Code <span class="muted">(optional)</span></label>
+            <input class="input" type="text" id="ref_code" name="ref_code" value="<%= typeof refCode !== 'undefined' ? refCode : '' %>" placeholder="Enter referral code if you were invited" maxlength="20" autocapitalize="characters">
+            <div class="hint">Got invited by a member? Enter their code so they can earn commission when you upgrade to Pro.</div>
+          </div>
+
+          <button class="btn btn-primary btn-lg btn-block" type="submit">Create an Account</button>
+          <a class="btn btn-ghost btn-lg btn-block mt16" href="/login">Already have an account? Log In</a>
+        </form>
+
+        <div class="auth-guidelines">
+          <h3>Account Guidelines</h3>
+          <ul>
+            <li>Use a valid, personal email address — payment receipt confirmations are sent there.</li>
+            <li>One account per member. Never create duplicate accounts.</li>
+            <li>Self-referrals are not rewarded.</li>
+            <li>By registering you agree to the marketplace review rules: payments and product approvals are manual.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <p class="auth-foot">© <%= new Date().getFullYear() %> KYLA'S AI MARKETPLACE · <a href="/login">Member Login</a></p>
+  </div>
+</div>
+<script src="/js/app.js" defer></script>
+</body>
+</html>
