@@ -1,0 +1,174 @@
+<%- include('partials/head', { title: title }) %>
+<%- include('partials/nav') %>
+<%- include('partials/flash') %>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Secure Manual Payment</div>
+      <h1><%= p.kind === 'deposit' ? 'Complete Your Deposit' : (p.kind === 'subscription' ? 'Complete Your Subscription Payment' : 'Complete Your Payment') %></h1>
+      <p class="sub">Pay the exact amount using GCash, GoTyme Bank or MariBank, then upload your receipt. Payments are verified manually by the administrator — never auto-approved.</p>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn-ghost" href="/wallet">My Wallet</a>
+      <a class="btn btn-ghost" href="/transactions">Transactions</a>
+    </div>
+  </div>
+
+  <% var st = p.status; %>
+  <div class="pay-status-big">
+    <span class="badge badge-<%= st === 'approved' ? 'success' : st === 'rejected' ? 'danger' : st === 'cancelled' ? 'danger' : 'warn' %>">PAY-<%= p.id %> · <%= st %></span>
+    <h2 class="mt8"><%= summary ? summary.title : ('Payment #' + p.id) %></h2>
+    <div class="amount-hero"><%= fmt.peso(p.amount_cents) %></div>
+    <p class="hint mb0">
+      <% if (st === 'pending' && !p.receipt_path) { %>Waiting for payment + receipt upload<% } %>
+      <% if (st === 'pending' && p.receipt_path) { %>Receipt submitted — waiting for administrator verification<% } %>
+      <% if (st === 'approved') { %>Payment approved by the administrator<% } %>
+      <% if (st === 'rejected') { %>Payment rejected<% } %>
+      <% if (st === 'cancelled') { %>Payment cancelled<% } %>
+    </p>
+  </div>
+
+  <% if (st === 'approved') { %>
+  <div class="alert-banner">
+    ✅ <strong>Approved.</strong>
+    <% if (p.kind === 'subscription') { %>Your Pro subscription is active — <a href="/paid-subscription">open Your Paid Subscription</a>.<% } %>
+    <% if (p.kind === 'order') { %>Your files are unlocked in <a href="/downloads">My Downloads</a> and were emailed to you.<% } %>
+    <% if (p.kind === 'deposit') { %>The deposit has been added to your <a href="/wallet">available wallet balance</a>.<% } %>
+  </div>
+  <% } %>
+  <% if (st === 'rejected') { %>
+  <div class="alert-banner">
+    ❌ <strong>Rejected.</strong> <%= p.admin_note || 'The administrator could not verify this payment.' %>
+    <% if (p.kind === 'subscription') { %>You can <a href="/upgrade">choose a plan and submit a new payment</a>.<% } %>
+    <% if (p.kind === 'order') { %>You can try again from your <a href="/cart">cart</a> or the <a href="/marketplace">marketplace</a>.<% } %>
+    <% if (p.kind === 'deposit') { %><a href="/deposit">Start a new deposit</a>.<% } %>
+  </div>
+  <% } %>
+  <% if (st === 'cancelled') { %>
+  <div class="alert-banner">This payment was cancelled before proof was submitted. <% if (p.kind === 'subscription') { %><a href="/upgrade">Choose a plan again →</a><% } else { %><a href="/marketplace">Back to marketplace →</a><% } %></div>
+  <% } %>
+
+  <% if (st === 'pending' && p.receipt_path) { %>
+  <div class="grid grid-2">
+    <div class="card card-pad">
+      <h3>Payment Details</h3>
+      <div class="acct-details">
+        <div class="kv"><span class="k">Payment ID</span><span class="v mono">PAY-<%= p.id %></span></div>
+        <div class="kv"><span class="k">Item</span><span class="v"><%= summary ? summary.title : '—' %></span></div>
+        <div class="kv"><span class="k">Exact amount</span><span class="v"><strong><%= fmt.peso(p.amount_cents) %></strong></span></div>
+        <div class="kv"><span class="k">Payment method</span><span class="v"><%= method ? method.label : (p.method || '—') %></span></div>
+        <div class="kv"><span class="k">Status</span><span class="v"><span class="badge badge-warn">Pending admin verification</span></span></div>
+        <div class="kv"><span class="k">Submitted</span><span class="v"><%= fmt.fmtDate(p.created_at) %></span></div>
+      </div>
+      <% if (summary && summary.items && summary.items.length) { %>
+      <div class="file-list mt16">
+        <% summary.items.forEach(function (it) { %>
+        <div class="between"><span><%= it.product_name %></span><span><%= fmt.peso(it.price_cents) %></span></div>
+        <% }); %>
+      </div>
+      <% } %>
+    </div>
+    <div class="card card-pad">
+      <h3>Your Uploaded Receipt</h3>
+      <div class="receipt-shot">
+        <img src="/files/receipt/<%= p.id %>" alt="Uploaded payment receipt for PAY-<%= p.id %>">
+      </div>
+      <p class="hint"><strong><%= p.receipt_name || 'receipt' %></strong> — private to you and the administrator.</p>
+      <p class="hint mb0">You can't submit proof twice. If something is wrong, contact the administrator — your payment stays Pending until it is reviewed.</p>
+    </div>
+  </div>
+  <% } %>
+
+  <% if (st === 'pending' && !p.receipt_path) { %>
+  <div class="pay-layout">
+    <div>
+      <div class="card card-pad">
+        <h3>1 · Choose your payment method</h3>
+        <form method="post" action="/pay/<%= p.id %>/method" data-method-form data-auto-submit>
+          <input type="hidden" name="_csrf" value="<%= csrf() %>">
+          <div class="method-grid">
+            <% methods.forEach(function (m) { %>
+            <label class="method-tab <%= (method && method.key === m.key) ? 'active' : '' %>" style="--m-accent: <%= m.accent %>">
+              <input type="radio" name="method" value="<%= m.key %>" <%= (method && method.key === m.key) ? 'checked' : '' %> required>
+              <span class="mt-name"><%= m.label %></span>
+              <span class="muted"><%= m.mode %></span>
+            </label>
+            <% }); %>
+          </div>
+          <button class="btn btn-outline btn-sm mt8" type="submit">Save method</button>
+        </form>
+
+        <h3 class="mt16">2 · Pay the exact amount</h3>
+        <p class="hint">Pay <strong><%= fmt.peso(p.amount_cents) %></strong> — the QR codes and account details below are the administrator's official payment channels.</p>
+
+        <% if (!method) { %>
+        <div class="empty">Select a payment method above to see its QR code and account details.</div>
+        <% } %>
+
+        <% methods.forEach(function (m) { %>
+        <div class="qr-panel" data-method-panel="<%= m.key %>" <%= (method && method.key === m.key) ? '' : 'hidden' %>>
+          <div class="between">
+            <h3><%= m.label %></h3>
+            <span class="badge badge-violet"><%= m.mode %></span>
+          </div>
+          <div class="qr-frame" style="border-color: <%= m.accent %>">
+            <img src="<%= m.qr %>" alt="<%= m.label %> payment QR code" width="320" height="380">
+          </div>
+          <div class="acct-details">
+            <div class="kv"><span class="k">Account name</span><span class="v"><%= m.holder %></span></div>
+            <div class="kv"><span class="k">Number / Account</span><span class="v"><%= m.number %></span></div>
+            <div class="kv"><span class="k">Account / ID</span><span class="v"><%= m.account_id %></span></div>
+            <div class="kv"><span class="k">Amount to send</span><span class="v"><strong><%= fmt.peso(p.amount_cents) %></strong></span></div>
+          </div>
+          <ol class="stepper">
+            <% m.steps.forEach(function (s) { %><li class="step"><%= s %></li><% }); %>
+          </ol>
+        </div>
+        <% }); %>
+      </div>
+    </div>
+
+    <aside>
+      <div class="card card-pad">
+        <h3>3 · Upload your receipt</h3>
+        <p class="hint">Upload a screenshot or photo of your payment confirmation. After submission, your payment is <strong>Pending</strong> until the administrator verifies it.</p>
+        <form method="post" action="/pay/<%= p.id %>/receipt" enctype="multipart/form-data">
+          <input type="hidden" name="_csrf" value="<%= csrf() %>">
+          <input type="hidden" name="method" value="<%= method ? method.key : '' %>">
+          <div class="drop-zone">
+            <input id="receipt" type="file" name="receipt" accept="image/*,application/pdf" required <%= method ? '' : 'disabled' %>>
+            <span class="dz-file"></span>
+          </div>
+          <% if (!method) { %><p class="hint">Choose a payment method first (step 1) to enable receipt upload.</p><% } %>
+          <button class="btn btn-primary btn-lg btn-block mt8" type="submit" data-upload-submit <%= method ? '' : 'disabled' %>>Submit Payment</button>
+        </form>
+        <p class="hint mb0">Accepted: JPG, PNG, WebP or PDF up to 8 MB. Your receipt is stored privately.</p>
+      </div>
+
+      <div class="card card-pad mt16">
+        <h3>Order Summary</h3>
+        <div class="summary-line"><span>Item</span><span class="t-right"><%= summary ? summary.title : '—' %></span></div>
+        <% if (summary && summary.details && summary.details.length) { %>
+          <% summary.details.forEach(function (d) { %><div class="summary-line"><span class="muted">• <%= d %></span><span></span></div><% }); %>
+        <% } %>
+        <div class="summary-line summary-total"><span>Amount due</span><span><strong><%= fmt.peso(p.amount_cents) %></strong></span></div>
+        <div class="muted"><%= p.kind === 'deposit' ? 'Deposit fee: 0% — full amount is credited after approval.' : 'No hidden charges — the amount you pay is the exact price.' %></div>
+      </div>
+
+      <div class="card card-pad mt16">
+        <h3>Changed your mind?</h3>
+        <form method="post" action="/pay/<%= p.id %>/cancel" data-confirm="Cancel this pending payment?">
+          <input type="hidden" name="_csrf" value="<%= csrf() %>">
+          <input type="hidden" name="go" value="<%= p.kind === 'subscription' ? 'upgrade' : (p.kind === 'order' ? 'cart' : 'wallet') %>">
+          <button class="btn btn-ghost btn-block" type="submit">Cancel pending payment</button>
+        </form>
+        <p class="hint mb0">You can cancel only before submitting proof.</p>
+      </div>
+    </aside>
+  </div>
+  <% } %>
+
+  <p class="hint mt16">Payment reference: <span class="mono">PAY-<%= p.id %></span> · Created <%= fmt.fmtDate(p.created_at) %>. Administrator notifications go to the official marketplace email; never send payment proof or passwords anywhere else.</p>
+</main>
+<%- include('partials/foot') %>

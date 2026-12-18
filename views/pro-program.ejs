@@ -1,0 +1,71 @@
+<%- include('partials/head', { title: title }) %>
+<%- include('partials/nav') %>
+<%- include('partials/flash') %>
+
+<main class="page">
+  <section class="hero-banner dash-welcome">
+    <div class="hero-cta">
+      <div class="eyebrow">Pro Program</div>
+      <h1>Everything Included with Pro</h1>
+      <p class="sub">Pro members get Unlimited access to Kyla's AI Marketplace — prompts, templates, digital tools, resources and seller perks.</p>
+      <div class="page-actions">
+        <a class="btn btn-primary" href="/upgrade">Choose a Pro Plan</a>
+        <a class="btn btn-outline" href="/paid-subscription">Your Paid Subscription</a>
+      </div>
+    </div>
+    <div class="dash-mascot"><img src="/assets/img/mascot.png" alt="Kyla's AI Marketplace mascot"></div>
+  </section>
+
+  <div class="grid grid-3 mt16">
+    <div class="card card-pad">
+      <h3>✦ Unlimited Access</h3>
+      <p class="hint mb0">Unlimited AI prompt &amp; template downloads, pro libraries, digital tools and resources inside the members area.</p>
+    </div>
+    <div class="card card-pad">
+      <h3>🛍 Pro Seller Tools</h3>
+      <p class="hint mb0">Upload unlimited products, manage your listings, track sales and withdrawals with a flat 5% platform fee (same as Free — no extra deduction for referrals).</p>
+    </div>
+    <div class="card card-pad">
+      <h3>📈 Referral Commissions</h3>
+      <p class="hint mb0">Invite members and earn 2% (₱250 plan), 5% (₱549 plan) or 10% (₱2,300 plan) when their Pro payment is approved — paid from the platform's 5% fee allocation.</p>
+    </div>
+  </div>
+
+  <div class="section-title"><h2>Pro Plans</h2><a href="/upgrade">Select a plan →</a></div>
+  <div class="plans-grid">
+    <% plans.forEach(function (plan, i) { %>
+    <div class="plan-card <%= i === 1 ? 'plan-featured' : '' %>">
+      <% if (plan.tagline) { %><div class="plan-ribbon"><%= plan.tagline %></div><% } %>
+      <div class="plan-name"><%= plan.name %></div>
+      <div class="plan-price"><%= fmt.peso(plan.price_cents) %></div>
+      <div class="plan-duration"><%= plan.days ? (plan.days + ' days') : 'Lifetime — no expiration' %></div>
+      <span class="unlimited-tag">✦ Unlimited Access</span>
+      <ul class="plan-perks">
+        <% plan.benefits.forEach(function (b) { %><li><%= b %></li><% }); %>
+      </ul>
+      <a class="btn <%= i === 1 ? 'btn-pink' : 'btn-primary' %> btn-lg btn-block" href="/upgrade">Get <%= plan.name %> — <%= fmt.peso(plan.price_cents) %></a>
+    </div>
+    <% }); %>
+  </div>
+
+  <div class="section-title"><h2>Pro Member Area</h2></div>
+  <div class="grid grid-auto">
+    <a class="tile" href="/marketplace"><span class="tile-label">Marketplace</span><span class="tile-sub">Browse approved digital products</span></a>
+    <a class="tile" href="/downloads"><span class="tile-label">My Downloads</span><span class="tile-sub">Your unlocked purchases</span></a>
+    <a class="tile" href="/referrals"><span class="tile-label">Referral Program</span><span class="tile-sub">Invite &amp; earn commissions</span></a>
+    <a class="tile" href="/seller"><span class="tile-label">Seller Dashboard</span><span class="tile-sub">Manage your products &amp; sales</span></a>
+    <a class="tile" href="/paid-subscription"><span class="tile-label">Your Paid Subscription</span><span class="tile-sub">Status &amp; access instructions</span></a>
+    <a class="tile" href="/wallet"><span class="tile-label">My Wallet</span><span class="tile-sub">Balance, deposits &amp; withdrawals</span></a>
+  </div>
+
+  <div class="card card-pad mt16">
+    <h3>Good to know</h3>
+    <ul class="plan-perks">
+      <li>All payments are verified manually by the administrator — Pro activates automatically after approval.</li>
+      <li>7-day and 30-day plans expire on their set date; Lifetime Unlimited never expires.</li>
+      <li>Fees: product sales 5% platform fee, withdrawals 5%, deposits 0% — on both Free and Pro plans.</li>
+      <li>After activation, open your subscription access file from <a href="/paid-subscription">Your Paid Subscription</a> page.</li>
+    </ul>
+  </div>
+</main>
+<%- include('partials/foot') %>

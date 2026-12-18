@@ -1,0 +1,91 @@
+<%- include('partials/head', { title: title }) %>
+<%- include('partials/nav') %>
+<%- include('partials/flash') %>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">My Wallet</div>
+      <h1>Deposit Funds</h1>
+      <p class="sub">Top up your wallet via GCash, GoTyme Bank or MariBank. Minimum deposit ₱100.00 · Deposit fee 0%. Approved deposits increase your available balance — pending deposits do not.</p>
+    </div>
+    <div class="page-actions"><a class="btn btn-ghost" href="/wallet">← My Wallet</a></div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card card-pad">
+      <h3>New Deposit</h3>
+      <form method="post" action="/deposit">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <div class="field">
+          <label for="amount">Deposit Amount (₱)</label>
+          <input class="input" id="amount" name="amount" type="text" inputmode="decimal" placeholder="<%= (min / 100).toFixed(2) %>" required>
+          <p class="hint">Minimum <%= fmt.peso(min) %>. Deposit fee: <strong>0%</strong> — you'll receive the full amount in your wallet after admin approval.</p>
+        </div>
+        <div class="amt-quick">
+          <button class="btn btn-outline btn-sm" type="button" disabled>₱100</button>
+          <button class="btn btn-outline btn-sm" type="button" disabled>₱250</button>
+          <button class="btn btn-outline btn-sm" type="button" disabled>₱500</button>
+          <button class="btn btn-outline btn-sm" type="button" disabled>₱1,000</button>
+        </div>
+        <button class="btn btn-primary btn-lg btn-block mt8" type="submit">Continue to Payment →</button>
+      </form>
+      <p class="hint mb0">Next step: choose GCash, GoTyme Bank or MariBank on the payment page, scan the official QR code, pay the exact amount, and upload your receipt. The administrator manually approves every deposit before it is credited.</p>
+    </div>
+
+    <div>
+      <div class="card card-pad">
+        <h3>Payment Channels</h3>
+        <div class="method-grid">
+          <% methods.forEach(function (m) { %>
+          <div class="method-tab">
+            <span class="mt-name" style="color: <%= m.accent %>"><%= m.label %></span>
+            <span class="muted"><%= m.holder %></span>
+            <span class="muted"><%= m.number %></span>
+          </div>
+          <% }); %>
+        </div>
+        <p class="hint mb0">Official QR codes and account details are shown on the payment page after you enter an amount.</p>
+      </div>
+
+      <div class="card card-pad mt16">
+        <h3>How deposits work</h3>
+        <ol class="stepper">
+          <li class="step">Enter your deposit amount (₱100 minimum).</li>
+          <li class="step">Choose GCash, GoTyme Bank or MariBank and pay the exact amount using the official QR / account details.</li>
+          <li class="step">Upload your receipt or screenshot.</li>
+          <li class="step">Deposit is saved as <strong>Pending</strong> and the administrator is notified by email.</li>
+          <li class="step">After manual approval, the amount is added to your <strong>Available Wallet Balance</strong> and recorded in your Transaction History under Deposits.</li>
+        </ol>
+        <p class="hint mb0">Deposits are never counted as Sales Earnings or Referral Earnings — totals are tracked separately.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title"><h2>Pending Deposits</h2></div>
+  <div class="card">
+    <% if (!pending || !pending.length) { %>
+    <div class="empty">No pending deposits.</div>
+    <% } else { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Payment</th><th class="t-right">Amount</th><th>Method</th><th>Receipt</th><th>Status</th><th>Date</th><th></th></tr></thead>
+        <tbody>
+          <% pending.forEach(function (d) { %>
+          <tr>
+            <td class="mono">PAY-<%= d.id %></td>
+            <td class="t-right"><strong><%= fmt.peso(d.amount_cents) %></strong></td>
+            <td><%= d.method || '—' %></td>
+            <td><%= d.receipt_path ? 'Submitted' : 'Not uploaded yet' %></td>
+            <td><span class="badge badge-warn">Pending approval</span></td>
+            <td class="t-nowrap"><%= fmt.fmtDate(d.created_at) %></td>
+            <td class="t-right"><a class="btn btn-outline btn-sm" href="/pay/<%= d.id %>"><%= d.receipt_path ? 'View' : 'Continue' %></a></td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+</main>
+<%- include('partials/foot') %>

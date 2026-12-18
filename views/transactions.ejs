@@ -1,0 +1,66 @@
+<%- include('partials/head', { title: title }) %>
+<%- include('partials/nav') %>
+<%- include('partials/flash') %>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Ledger</div>
+      <h1>Transaction History</h1>
+      <p class="sub">Every purchase, subscription payment, sale, referral, deposit and withdrawal — each with a unique transaction ID, fee and status. You only see your own transactions.</p>
+    </div>
+    <div class="page-actions"><a class="btn btn-outline" href="/wallet">My Wallet</a><a class="btn btn-ghost" href="/dashboard">← Dashboard</a></div>
+  </div>
+
+  <div class="grid grid-5-cards grid-3">
+    <div class="tile"><span class="tile-label">Available Balance</span><span class="tile-value"><%= fmt.peso(wallet.available) %></span><span class="tile-sub">Wallet</span></div>
+    <div class="tile"><span class="tile-label">Sales Earnings</span><span class="tile-value"><%= fmt.peso(wallet.sales) %></span><span class="tile-sub">Net of fees</span></div>
+    <div class="tile"><span class="tile-label">Referral Earnings</span><span class="tile-value"><%= fmt.peso(wallet.referral) %></span><span class="tile-sub">Platform fee pool</span></div>
+    <div class="tile"><span class="tile-label">Deposits</span><span class="tile-value"><%= fmt.peso(wallet.deposits) %></span><span class="tile-sub">Approved</span></div>
+    <div class="tile"><span class="tile-label">Withdrawals</span><span class="tile-value"><%= fmt.peso(wallet.withdrawals) %></span><span class="tile-sub">Approved</span></div>
+    <div class="tile"><span class="tile-label">Pending Withdrawals</span><span class="tile-value"><%= fmt.peso(wallet.pending_withdrawals) %></span><span class="tile-sub">Held</span></div>
+  </div>
+
+  <div class="chips mt16">
+    <a class="chip <%= !category ? 'active' : '' %>" href="/transactions">All Categories</a>
+    <% categories.forEach(function (c) { %>
+    <a class="chip <%= category === c ? 'active' : '' %>" href="/transactions?category=<%= encodeURIComponent(c) %>"><%= c %></a>
+    <% }); %>
+  </div>
+
+  <p class="hint">Categories: 1. Sales Earnings · 2. Referral Earnings · 3. Purchases and Payments · 4. Deposits · 5. Withdrawals · 6. Subscription Transactions</p>
+
+  <div class="card">
+    <% if (!txs || !txs.length) { %>
+    <div class="empty">No transactions in this category yet.</div>
+    <% } else { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Transaction ID</th><th>Category</th><th>Type</th><th>Description</th><th class="t-right">Gross</th><th class="t-right">Fee</th><th class="t-right">Net</th><th>Method</th><th>Status</th><th>Reference</th><th>Date &amp; Time</th></tr></thead>
+        <tbody>
+          <% txs.forEach(function (t) { %>
+          <tr>
+            <td class="mono t-nowrap"><%= t.txn_id %></td>
+            <td><%= t.category %></td>
+            <td><%= t.type %></td>
+            <td><%= t.description || '—' %></td>
+            <td class="t-right <%= t.direction === 'out' ? 'amt-out' : 'amt-in' %>"><%= t.direction === 'out' ? '−' : '' %><%= fmt.peso(t.gross_cents) %></td>
+            <td class="t-right"><%= fmt.peso(t.fee_cents) %></td>
+            <td class="t-right"><strong><%= fmt.peso(t.net_cents) %></strong></td>
+            <td><%= t.method || '—' %></td>
+            <td>
+              <span class="badge badge-<%= t.status === 'approved' ? 'success' : t.status === 'rejected' ? 'danger' : 'warn' %>"><%= t.status %></span>
+              <div class="muted"><%= t.affects_balance ? 'Affects wallet balance' : 'Informational record' %></div>
+            </td>
+            <td><%= t.reference || ('#' + (t.related_id || '—')) %></td>
+            <td class="t-nowrap"><%= fmt.fmtDate(t.created_at) %></td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+  <p class="hint">Records include product purchases, subscription payments, product sales, referral invitations &amp; conversions, earned commissions, deposits, withdrawals, approval/rejection events and product delivery records. Duplicate credits and deductions are prevented by the ledger.</p>
+</main>
+<%- include('partials/foot') %>

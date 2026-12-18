@@ -1,0 +1,113 @@
+<%- include('partials/head', { title: title }) %>
+<%- include('partials/nav') %>
+<%- include('partials/flash') %>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">My Wallet</div>
+      <h1>Withdraw Funds</h1>
+      <p class="sub">Withdraw your earnings to GCash, GoTyme Bank or MariBank. Withdrawal fee is 5% of the amount, shown before you confirm — the amount is deducted only once, and only processed after admin approval.</p>
+    </div>
+    <div class="page-actions"><a class="btn btn-ghost" href="/wallet">← My Wallet</a></div>
+  </div>
+
+  <div class="grid grid-3">
+    <div class="tile"><span class="tile-label">Available Wallet Balance</span><span class="tile-value"><%= fmt.peso(wallet.available) %></span><span class="tile-sub">Withdrawable now</span></div>
+    <div class="tile"><span class="tile-label">Pending Withdrawals (held)</span><span class="tile-value"><%= fmt.peso(wallet.pending_withdrawals) %></span><span class="tile-sub">Awaiting admin approval</span></div>
+    <div class="tile"><span class="tile-label">Withdrawal Fee</span><span class="tile-value"><%= (feeBps / 100) %>%</span><span class="tile-sub">Same on Free &amp; Pro plans</span></div>
+  </div>
+
+  <div class="grid grid-2 mt16">
+    <div class="card card-pad">
+      <h3>Submit a Withdrawal Request</h3>
+      <form method="post" action="/withdraw" data-withdraw-calc data-fee-bps="<%= feeBps %>" data-available="<%= wallet.available %>">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <div class="field">
+          <label for="amount">Withdrawal Amount (₱)</label>
+          <input class="input" id="amount" name="amount" type="text" inputmode="decimal" placeholder="0.00" required data-wd-amount>
+          <p class="hint" data-wd-error role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="method">Withdrawal Method</label>
+          <select class="input" id="method" name="method" required>
+            <option value="">Select method…</option>
+            <% methods.forEach(function (m) { %><option value="<%= m.key %>"><%= m.label %></option><% }); %>
+          </select>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="account_name">Account Name</label>
+            <input class="input" id="account_name" name="account_name" type="text" maxlength="80" required placeholder="Full name on the account">
+          </div>
+          <div class="field">
+            <label for="account_number">Account Number / Mobile Number</label>
+            <input class="input" id="account_number" name="account_number" type="text" maxlength="40" required placeholder="09xx xxx xxxx">
+          </div>
+        </div>
+
+        <div class="summary-box">
+          <h4>Fee Calculation</h4>
+          <div class="summary-line"><span>Gross withdrawal</span><span data-wd-gross>₱0.00</span></div>
+          <div class="summary-line"><span>Withdrawal fee (<%= (feeBps / 100) %>%)</span><span>−<span data-wd-fee>₱0.00</span></span></div>
+          <div class="summary-line summary-total"><span>Net amount you receive</span><span><strong data-wd-net>₱0.00</strong></span></div>
+        </div>
+        <p class="hint">Review the fee before confirming. The gross amount is held from your available balance while the request is Pending; if the admin rejects it, the full amount is returned to your wallet — never deducted twice.</p>
+        <button class="btn btn-primary btn-lg btn-block" type="submit">Submit Withdrawal Request</button>
+      </form>
+    </div>
+
+    <div>
+      <div class="card card-pad">
+        <h3>How withdrawals are processed</h3>
+        <ol class="stepper">
+          <li class="step">Enter the amount (up to your available balance) and choose GCash, GoTyme Bank or MariBank.</li>
+          <li class="step">Enter the account name and account / mobile number.</li>
+          <li class="step">Check the 5% fee and net amount shown before confirming.</li>
+          <li class="step">Your request is sent to the administrator by email and saved as <strong>Pending</strong>.</li>
+          <li class="step">After approval, the payout is sent to your account and the transaction is marked Approved in Transaction History.</li>
+        </ol>
+        <p class="hint mb0">Withdrawal amounts are never counted as Sales or Referral Earnings, and earnings totals are tracked separately from your wallet balance.</p>
+      </div>
+
+      <div class="card card-pad mt16">
+        <h3>Fee policy</h3>
+        <div class="summary-line"><span>Free plan withdrawal fee</span><span><strong>5%</strong></span></div>
+        <div class="summary-line"><span>Pro plan withdrawal fee</span><span><strong>5%</strong></span></div>
+        <div class="summary-line"><span>Deposit fee (both plans)</span><span><strong>0%</strong></span></div>
+        <div class="summary-line"><span>Product sale platform fee</span><span><strong>5%</strong></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title"><h2>My Withdrawal Requests</h2><a href="/transactions?category=Withdrawals">Withdrawal history →</a></div>
+  <div class="card">
+    <% if (!withdrawals || !withdrawals.length) { %>
+    <div class="empty">You haven't requested a withdrawal yet.</div>
+    <% } else { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Request</th><th class="t-right">Gross</th><th class="t-right">Fee (5%)</th><th class="t-right">Net</th><th>Method</th><th>Account</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody>
+          <% withdrawals.forEach(function (w) { %>
+          <tr>
+            <td class="mono">WDR-<%= w.id %></td>
+            <td class="t-right"><%= fmt.peso(w.amount_cents) %></td>
+            <td class="t-right"><%= fmt.peso(w.fee_cents) %></td>
+            <td class="t-right"><strong><%= fmt.peso(w.net_cents) %></strong></td>
+            <td><%= w.method %></td>
+            <td><%= w.account_name %> · <%= w.account_number %></td>
+            <td>
+              <span class="badge badge-<%= w.status === 'approved' ? 'success' : w.status === 'pending' ? 'warn' : 'danger' %>"><%= w.status %></span>
+              <% if (w.admin_note) { %><div class="muted"><%= w.admin_note %></div><% } %>
+            </td>
+            <td class="t-nowrap"><%= fmt.fmtDate(w.created_at) %></td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+</main>
+<%- include('partials/foot') %>

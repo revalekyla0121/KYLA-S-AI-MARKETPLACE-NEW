@@ -1,0 +1,90 @@
+<%- include('partials/head', { title: title }) %>
+<%- include('partials/nav') %>
+<%- include('partials/flash') %>
+
+<main class="page">
+  <section class="hero-banner dash-welcome">
+    <div class="hero-cta">
+      <div class="eyebrow">Upgrade to Pro</div>
+      <h1>Go Unlimited — Choose Your Pro Plan</h1>
+      <p class="sub">Unlock Unlimited Pro access, unlimited downloads and seller tools. Pick a plan and you'll be taken straight to the payment page with that plan and price already selected.</p>
+      <div class="page-actions">
+        <a class="btn btn-outline" href="/pro-program">See Pro Program benefits</a>
+        <a class="btn btn-ghost" href="/paid-subscription">Your subscription status</a>
+      </div>
+    </div>
+    <div class="dash-mascot"><img src="/assets/img/mascot.png" alt="Kyla's AI Marketplace mascot"></div>
+  </section>
+
+  <% if (pending && pending.length) { %>
+  <div class="alert-banner mt16">
+    You have <strong><%= pending.length %></strong> pending subscription payment(s).
+    <% pending.forEach(function (pp) { %>
+      <a href="/pay/<%= pp.id %>">PAY-<%= pp.id %> (<%= fmt.peso(pp.amount_cents) %>)</a>
+    <% }); %>
+    — payments activate automatically once the administrator approves them.
+  </div>
+  <% } %>
+
+  <div class="section-title"><h2>Subscription Plans</h2></div>
+  <div class="plans-grid">
+    <% plans.forEach(function (plan, i) { %>
+    <div class="plan-card <%= i === 1 ? 'plan-featured' : '' %>">
+      <% if (plan.tagline) { %><div class="plan-ribbon"><%= plan.tagline %></div><% } %>
+      <div class="plan-name"><%= plan.name %></div>
+      <div class="plan-price"><%= fmt.peso(plan.price_cents) %></div>
+      <div class="plan-duration"><%= plan.days ? (plan.days + ' days access') : 'One-time payment · no expiry' %></div>
+      <span class="unlimited-tag">✦ Unlimited Access</span>
+      <ul class="plan-perks">
+        <% plan.benefits.forEach(function (b) { %><li><%= b %></li><% }); %>
+        <li>Referral commission for your invitees: <strong><%= (plan.ref_rate_bps / 100) %>%</strong></li>
+      </ul>
+      <form method="post" action="/upgrade/select">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <input type="hidden" name="plan_code" value="<%= plan.code %>">
+        <button class="btn <%= i === 1 ? 'btn-pink' : 'btn-primary' %> btn-lg btn-block" type="submit">Select Plan</button>
+      </form>
+      <% if (!plan.days) { %><p class="hint mb0">Lifetime Unlimited stays active with no expiration date.</p><% } %>
+    </div>
+    <% }); %>
+  </div>
+
+  <div class="section-title"><h2>How activating Pro works</h2></div>
+  <div class="grid grid-3">
+    <div class="card card-pad">
+      <span class="step">1</span>
+      <h3>Select your plan</h3>
+      <p class="hint mb0">Choose ₱250 · 7 Days, ₱549 · 30 Days, or ₱2,300 · Lifetime. You go directly to the payment page with the exact plan and price selected.</p>
+    </div>
+    <div class="card card-pad">
+      <span class="step">2</span>
+      <h3>Pay &amp; upload receipt</h3>
+      <p class="hint mb0">Pay the exact amount via GCash, GoTyme Bank or MariBank, then upload your receipt or screenshot. Payments are never auto-approved — they stay Pending until manual verification.</p>
+    </div>
+    <div class="card card-pad">
+      <span class="step">3</span>
+      <h3>Instant activation on approval</h3>
+      <p class="hint mb0">Once the admin approves, your Pro plan activates automatically with the right expiry (7 days, 30 days, or Lifetime) and you receive your subscription access file and confirmation email.</p>
+    </div>
+  </div>
+
+  <div class="card card-pad mt16">
+    <h3>Plan comparison</h3>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Feature</th><th>Free Plan</th><th>Pro Plan</th></tr></thead>
+        <tbody>
+          <tr><td>Product sales — platform fee</td><td>5% total</td><td>5% total</td></tr>
+          <tr><td>Withdrawal fee</td><td>5%</td><td>5%</td></tr>
+          <tr><td>Deposit fee</td><td>0%</td><td>0%</td></tr>
+          <tr><td>Unlimited Pro downloads &amp; members area</td><td><span class="muted">Limited</span></td><td><span class="badge badge-success">Included</span></td></tr>
+          <tr><td>Seller tools &amp; product listings</td><td>Standard</td><td><span class="badge badge-pink">Unlimited</span></td></tr>
+          <tr><td>PRO badge on your account</td><td>—</td><td><span class="badge badge-pink">PRO</span></td></tr>
+          <tr><td>Access document</td><td>—</td><td><span class="badge badge-success">OPEN YOUR FILE</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hint mb0">Reference commissions are paid from the platform's 5% fee pool and are never an extra fee deducted from sellers.</p>
+  </div>
+</main>
+<%- include('partials/foot') %>

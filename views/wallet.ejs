@@ -1,0 +1,141 @@
+<%- include('partials/head', { title: title }) %>
+<%- include('partials/nav') %>
+<%- include('partials/flash') %>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">My Wallet</div>
+      <h1>Wallet Overview</h1>
+      <p class="sub">Real wallet connected to the transaction ledger. Balance and earnings totals are tracked separately — nothing is counted twice.</p>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn-primary" href="/deposit">Deposit Funds</a>
+      <a class="btn btn-outline" href="/withdraw">Withdraw Funds</a>
+      <a class="btn btn-ghost" href="/transactions">Transaction History</a>
+    </div>
+  </div>
+
+  <div class="grid grid-3">
+    <div class="tile tile-hero">
+      <span class="tile-label">Available Wallet Balance</span>
+      <span class="tile-value"><%= fmt.peso(wallet.available) %></span>
+      <span class="tile-sub">Approved earnings + deposits − withdrawals (pending withdrawals held)</span>
+    </div>
+    <div class="tile">
+      <span class="tile-label">Total Sales Earnings</span>
+      <span class="tile-value"><%= fmt.peso(wallet.sales) %></span>
+      <span class="tile-sub">Net of 5% platform fee</span>
+    </div>
+    <div class="tile">
+      <span class="tile-label">Total Referral Earnings</span>
+      <span class="tile-value"><%= fmt.peso(wallet.referral) %></span>
+      <span class="tile-sub">From the platform fee pool</span>
+    </div>
+    <div class="tile">
+      <span class="tile-label">Total Deposits</span>
+      <span class="tile-value"><%= fmt.peso(wallet.deposits) %></span>
+      <span class="tile-sub">Approved only · 0% fee</span>
+    </div>
+    <div class="tile">
+      <span class="tile-label">Total Withdrawals</span>
+      <span class="tile-value"><%= fmt.peso(wallet.withdrawals) %></span>
+      <span class="tile-sub">Approved only · 5% fee</span>
+    </div>
+    <div class="tile">
+      <span class="tile-label">Pending Withdrawals (held)</span>
+      <span class="tile-value"><%= fmt.peso(wallet.pending_withdrawals) %></span>
+      <span class="tile-sub">Awaiting admin review</span>
+    </div>
+  </div>
+
+  <div class="alert-banner mt16">
+    <strong>Accounting rules:</strong> Deposits are not Sales or Referral Earnings. Withdrawals are not deducted from Sales or Referral Earnings totals. Wallet balance = approved ledger entries that affect balance (sales net + referral net + deposits − withdrawals), with pending withdrawals held once. Every transaction has a unique ID, member ID, type, amount, fee, net, date/time, method, status and reference.
+  </div>
+
+  <div class="grid grid-2 mt16">
+    <div class="card card-pad">
+      <div class="between"><h3>Pending Deposits</h3><a class="btn btn-outline btn-sm" href="/deposit">+ New deposit</a></div>
+      <% if (!pendingDeposits || !pendingDeposits.length) { %>
+      <p class="hint mb0">No pending deposits.</p>
+      <% } else { %>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Payment</th><th class="t-right">Amount</th><th>Method</th><th>Receipt</th><th>Date</th><th></th></tr></thead>
+          <tbody>
+            <% pendingDeposits.forEach(function (d) { %>
+            <tr>
+              <td class="mono">PAY-<%= d.id %></td>
+              <td class="t-right"><%= fmt.peso(d.amount_cents) %></td>
+              <td><%= d.method || '—' %></td>
+              <td><%= d.receipt_path ? 'Submitted' : 'Not yet' %></td>
+              <td class="t-nowrap"><%= fmt.fmtDate(d.created_at) %></td>
+              <td class="t-right"><a class="btn btn-ghost btn-sm" href="/pay/<%= d.id %>"><%= d.receipt_path ? 'View' : 'Continue' %></a></td>
+            </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+      <% } %>
+    </div>
+
+    <div class="card card-pad">
+      <div class="between"><h3>Pending Withdrawals</h3><a class="btn btn-outline btn-sm" href="/withdraw">+ New withdrawal</a></div>
+      <% if (!pendingWithdrawals || !pendingWithdrawals.length) { %>
+      <p class="hint mb0">No pending withdrawals.</p>
+      <% } else { %>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Request</th><th class="t-right">Gross</th><th class="t-right">Net</th><th>Method</th><th>Date</th></tr></thead>
+          <tbody>
+            <% pendingWithdrawals.forEach(function (w) { %>
+            <tr>
+              <td class="mono">WDR-<%= w.id %></td>
+              <td class="t-right"><%= fmt.peso(w.amount_cents) %></td>
+              <td class="t-right"><%= fmt.peso(w.net_cents) %></td>
+              <td><%= w.method %></td>
+              <td class="t-nowrap"><%= fmt.fmtDate(w.created_at) %></td>
+            </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="section-title"><h2>Recent Transactions</h2><a href="/transactions">View all →</a></div>
+  <div class="card">
+    <% if (!recent || !recent.length) { %>
+    <div class="empty">No transactions yet. <a href="/marketplace">Browse the marketplace →</a></div>
+    <% } else { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Transaction ID</th><th>Category</th><th>Type</th><th class="t-right">Gross</th><th class="t-right">Fee</th><th class="t-right">Net</th><th>Method</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody>
+          <% recent.forEach(function (t) { %>
+          <tr>
+            <td class="mono t-nowrap"><%= t.txn_id %></td>
+            <td><%= t.category %></td>
+            <td><%= t.type %></td>
+            <td class="t-right"><%= fmt.peso(t.gross_cents) %></td>
+            <td class="t-right"><%= fmt.peso(t.fee_cents) %></td>
+            <td class="t-right"><strong><%= fmt.peso(t.net_cents) %></strong></td>
+            <td><%= t.method || '—' %></td>
+            <td><span class="badge badge-<%= t.status === 'approved' ? 'success' : t.status === 'rejected' ? 'danger' : 'warn' %>"><%= t.status %></span></td>
+            <td class="t-nowrap"><%= fmt.fmtDate(t.created_at) %></td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+
+  <div class="grid grid-3 mt16">
+    <a class="tile" href="/deposit"><span class="tile-label">Deposit Funds</span><span class="tile-sub">Min ₱100 · 0% fee</span></a>
+    <a class="tile" href="/withdraw"><span class="tile-label">Withdraw Funds</span><span class="tile-sub">5% fee · shown before confirm</span></a>
+    <a class="tile" href="/referrals"><span class="tile-label">Referral Program</span><span class="tile-sub">Earn referral commissions</span></a>
+  </div>
+</main>
+<%- include('partials/foot') %>
