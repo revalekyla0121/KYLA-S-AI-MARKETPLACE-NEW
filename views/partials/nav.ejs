@@ -1,0 +1,53 @@
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="<%= user ? '/dashboard' : '/' %>">
+      <span class="brand-badge"><img src="/assets/img/mascot.png" alt="Kyla's AI Marketplace"></span>
+      <span class="brand-text"><b>KYLA'S AI</b><span>Marketplace</span></span>
+    </a>
+
+    <button class="icon-btn nav-burger" type="button" data-nav-toggle aria-label="Open menu">☰</button>
+
+    <% if (user) { %>
+    <nav class="navlinks" aria-label="Main navigation">
+      <a class="navlink <%= currentPath === '/dashboard' ? 'active' : '' %>" href="/dashboard">Dashboard</a>
+      <a class="navlink <%= currentPath.startsWith('/marketplace') || currentPath.startsWith('/product') || currentPath.startsWith('/categories') || currentPath === '/ai-tools' ? 'active' : '' %>" href="/marketplace">Marketplace</a>
+      <a class="navlink <%= currentPath === '/purchases' ? 'active' : '' %>" href="/purchases">My Purchases</a>
+      <a class="navlink <%= currentPath === '/downloads' ? 'active' : '' %>" href="/downloads">My Downloads</a>
+      <a class="navlink <%= currentPath === '/wallet' || currentPath === '/deposit' || currentPath === '/withdraw' ? 'active' : '' %>" href="/wallet">My Wallet</a>
+      <a class="navlink <%= currentPath === '/transactions' ? 'active' : '' %>" href="/transactions">Transactions</a>
+      <a class="navlink <%= currentPath === '/referrals' ? 'active' : '' %>" href="/referrals">Referrals</a>
+      <a class="navlink <%= currentPath === '/upgrade' || currentPath === '/pro-program' || currentPath === '/paid-subscription' ? 'active' : '' %>" href="/upgrade">Upgrade to Pro</a>
+      <a class="navlink <%= currentPath.startsWith('/seller') ? 'active' : '' %>" href="/seller">Seller Dashboard</a>
+      <% if (user.role === 'admin') { %>
+      <a class="navlink <%= currentPath.startsWith('/admin') ? 'active' : '' %>" href="/admin">Admin</a>
+      <% } %>
+      <a class="navlink <%= currentPath === '/profile' ? 'active' : '' %>" href="/profile">My Profile</a>
+    </nav>
+
+    <div class="navright">
+      <a class="icon-btn" href="/cart" aria-label="Cart">
+        <img src="/assets/img/cart.png" alt="Cart">
+        <% if (cartCount > 0) { %><span class="count-dot"><%= cartCount %></span><% } %>
+      </a>
+      <a class="icon-btn" href="/notifications" aria-label="Notifications">
+        <span aria-hidden="true">🔔</span>
+        <% if (unreadCount > 0) { %><span class="count-dot"><%= unreadCount %></span><% } %>
+      </a>
+      <a class="avatar-chip" href="/profile" title="My Profile">
+        <span class="avatar"><%= (user.name || 'M').trim().charAt(0).toUpperCase() %></span>
+        <span class="nm"><%= user.name %></span>
+        <% if (pro && pro.isPro) { %><span class="pro-pill">PRO</span><% } %>
+      </a>
+      <form class="navlogout" method="post" action="/logout">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <button class="btn btn-ghost btn-sm" type="submit">Logout</button>
+      </form>
+    </div>
+    <% } else { %>
+    <div class="navright">
+      <a class="btn btn-ghost btn-sm" href="/login">Log In</a>
+      <a class="btn btn-primary btn-sm" href="/register">Create an Account</a>
+    </div>
+    <% } %>
+  </div>
+</header>

@@ -1,0 +1,6 @@
+<% if (typeof flash !== 'undefined' && flash && flash.message) { %>
+<div class="flash flash-<%= flash.type || 'info' %>" role="status">
+  <span><%= flash.message %></span>
+  <button type="button" aria-label="Dismiss">×</button>
+</div>
+<% } %>
