@@ -25,7 +25,7 @@
     <% } else { %>
     <div class="stack">
       <% items.forEach(function (n) { %>
-      <div class="notif <%= n.read_at ? '' : 'unread' %>">
+      <div class="notif-item <%= n.read_at ? '' : 'unread' %>">
         <div class="between">
           <strong><%= n.title || 'Notification' %></strong>
           <span class="muted t-nowrap"><%= fmt.fmtDate(n.created_at) %></span>

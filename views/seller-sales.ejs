@@ -1,0 +1,53 @@
+<%- include('partials/head', { title: title }) %>
+<%- include('partials/nav') %>
+<%- include('partials/flash') %>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Seller</div>
+      <h1>My Sales</h1>
+      <p class="sub">Every product sale with buyer, gross amount, 5% platform fee and your net earnings.</p>
+    </div>
+    <div class="page-actions"><a class="btn btn-outline" href="/seller">Seller Dashboard</a><a class="btn btn-ghost" href="/transactions?category=Sales%20Earnings">Transaction History</a></div>
+  </div>
+
+  <div class="grid grid-4">
+    <div class="tile"><span class="tile-label">Sales</span><span class="tile-value"><%= summary.c %></span><span class="tile-sub">Delivery records</span></div>
+    <div class="tile"><span class="tile-label">Gross Sales</span><span class="tile-value"><%= fmt.peso(summary.gross) %></span><span class="tile-sub">Buyer payments</span></div>
+    <div class="tile"><span class="tile-label">Platform Fees</span><span class="tile-value"><%= fmt.peso(summary.fee) %></span><span class="tile-sub">5% total fee</span></div>
+    <div class="tile"><span class="tile-label">Net Earnings</span><span class="tile-value"><%= fmt.peso(summary.net) %></span><span class="tile-sub">Credited to wallet</span></div>
+  </div>
+
+  <div class="card mt16">
+    <% if (!rows || !rows.length) { %>
+    <div class="empty"><p><strong>No sales yet.</strong></p><p>When a buyer's payment for your product is approved, the sale appears here.</p></div>
+    <% } else { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Purchase</th><th>Product</th><th>Buyer</th><th class="t-right">Gross</th><th class="t-right">Fee (5%)</th><th class="t-right">Net</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody>
+          <% rows.forEach(function (r) { %>
+          <tr>
+            <td class="mono">ORD-<%= r.order_id %></td>
+            <td><%= r.product_name %></td>
+            <td><%= r.buyer_email %></td>
+            <td class="t-right"><%= fmt.peso(r.gross_cents || r.price_cents) %></td>
+            <td class="t-right"><%= fmt.peso(r.fee_cents || 0) %></td>
+            <td class="t-right"><strong><%= fmt.peso(r.net_cents || 0) %></strong></td>
+            <td>
+              <% var ls = r.ledger_status || r.payment_status || 'pending'; %>
+              <span class="badge badge-<%= ls === 'approved' ? 'success' : ls === 'rejected' || ls === 'cancelled' ? 'danger' : 'warn' %>"><%= ls %></span>
+              <% if (r.txn_id) { %><div class="muted mono"><%= r.txn_id %></div><% } %>
+            </td>
+            <td class="t-nowrap"><%= fmt.fmtDate(r.order_created_at) %></td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+  <p class="hint">Fees are calculated once per approved sale. On the Free plan you don't pay extra for referrals — commissions come out of the 5% platform fee pool.</p>
+</main>
+<%- include('partials/foot') %>

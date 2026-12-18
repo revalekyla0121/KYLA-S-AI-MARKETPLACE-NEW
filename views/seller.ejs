@@ -1,0 +1,77 @@
+<%- include('partials/head', { title: title }) %>
+<%- include('partials/nav') %>
+<%- include('partials/flash') %>
+
+<main class="page">
+  <section class="hero-banner dash-welcome">
+    <div class="hero-cta">
+      <div class="eyebrow">Seller Dashboard</div>
+      <h1>Your Digital Product Shop</h1>
+      <p class="sub">List AI prompts, templates, tools and more. Every new or edited product goes through admin review before it is published — unapproved products are never shown publicly.</p>
+      <div class="page-actions">
+        <a class="btn btn-primary" href="/seller/new">+ Add New Product</a>
+        <a class="btn btn-outline" href="/seller/sales">My Sales</a>
+        <a class="btn btn-ghost" href="/marketplace">View Marketplace</a>
+      </div>
+    </div>
+    <div class="dash-mascot"><img src="/assets/img/mascot.png" alt="Kyla's AI Marketplace mascot"></div>
+  </section>
+
+  <div class="grid grid-4 mt16">
+    <div class="tile"><span class="tile-label">Sales Count</span><span class="tile-value"><%= salesSummary.c %></span><span class="tile-sub">Approved sales</span></div>
+    <div class="tile"><span class="tile-label">Gross Sales</span><span class="tile-value"><%= fmt.peso(salesSummary.gross) %></span><span class="tile-sub">Before platform fee</span></div>
+    <div class="tile"><span class="tile-label">Platform Fees (5%)</span><span class="tile-value"><%= fmt.peso(salesSummary.fee) %></span><span class="tile-sub">Referral paid from this pool</span></div>
+    <div class="tile"><span class="tile-label">Net Sales Earnings</span><span class="tile-value"><%= fmt.peso(salesSummary.net) %></span><span class="tile-sub">Wallet balance: <%= fmt.peso(wallet.available) %></span></div>
+  </div>
+
+  <div class="alert-banner mt16">
+    <strong>Seller fees:</strong> 5% total platform fee on every sale (Free &amp; Pro plans). Withdrawals: 5% fee. Deposits: 0%. Referral commissions are paid from the same 5% platform fee pool — never deducted from you as an extra fee.
+  </div>
+
+  <div class="section-title"><h2>My Products</h2><a href="/seller/new">+ Add product</a></div>
+
+  <% if (!products || !products.length) { %>
+  <div class="empty">
+    <p><strong>You haven't listed any products yet.</strong></p>
+    <p>Upload a preview image, description, price and your digital files. Admin review usually happens after payment verification rounds.</p>
+    <p><a class="btn btn-primary" href="/seller/new">Add Your First Product</a></p>
+  </div>
+  <% } else { %>
+  <div class="card">
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Product</th><th>Category</th><th class="t-right">Price</th><th>Approval Status</th><th class="t-right">Sold</th><th class="t-right">Earned (net)</th><th>Files</th><th>Actions</th></tr></thead>
+        <tbody>
+          <% products.forEach(function (p) { %>
+          <tr>
+            <td>
+              <div class="row">
+                <span class="thumb-sm"><% if (p.image) { %><img src="<%= p.image %>" alt=""><% } else { %><span class="m-logo">AI</span><% } %></span>
+                <div><strong><%= p.name %></strong><div class="muted">#<%= p.id %> · updated <%= fmt.fmtDate(p.updated_at || p.created_at) %></div></div>
+              </div>
+            </td>
+            <td><%= p.category %></td>
+            <td class="t-right t-nowrap"><strong><%= fmt.peso(p.price_cents) %></strong><% if (p.original_price_cents && p.original_price_cents > p.price_cents) { %><div class="muted"><s><%= fmt.peso(p.original_price_cents) %></s></div><% } %></td>
+            <td>
+              <span class="badge badge-<%= p.status === 'approved' ? 'success' : p.status === 'pending' ? 'warn' : 'danger' %>"><%= p.status %></span>
+              <% if (p.review_note) { %><div class="muted"><%= p.review_note %></div><% } %>
+              <% if (p.status === 'pending') { %><div class="muted">Awaiting admin review — not public</div><% } %>
+            </td>
+            <td class="t-right"><%= p.sold_count || 0 %></td>
+            <td class="t-right t-nowrap"><%= fmt.peso(p.earned_cents || 0) %></td>
+            <td><%= p.file_count || 0 %> product file(s)</td>
+            <td>
+              <div class="row">
+                <a class="btn btn-outline btn-sm" href="/seller/products/<%= p.id %>/edit">Edit</a>
+                <% if (p.status === 'approved') { %><a class="btn btn-ghost btn-sm" href="/product/<%= p.id %>">View</a><% } %>
+              </div>
+            </td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <% } %>
+</main>
+<%- include('partials/foot') %>

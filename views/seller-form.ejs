@@ -1,0 +1,143 @@
+<%- include('partials/head', { title: title }) %>
+<%- include('partials/nav') %>
+<%- include('partials/flash') %>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Seller Marketplace</div>
+      <h1><%= product ? 'Edit Product' : 'Add a Product' %></h1>
+      <p class="sub">Fill in your product details and upload your files. Submissions are reviewed by the administrator — only approved products are published.</p>
+    </div>
+    <div class="page-actions"><a class="btn btn-ghost" href="/seller">← Seller Dashboard</a></div>
+  </div>
+
+  <% if (product) { %>
+  <div class="alert-banner">
+    <strong>Current status:</strong>
+    <span class="badge badge-<%= product.status === 'approved' ? 'success' : product.status === 'pending' ? 'warn' : 'danger' %>"><%= product.status %></span>
+    <% if (product.review_note) { %> · <%= product.review_note %><% } %>
+    <% if (product.status === 'approved') { %> · Editing this listing moves it back to <strong>Pending</strong> until the admin re-approves it.<% } %>
+  </div>
+  <% } %>
+
+  <form method="post" action="<%= product ? ('/seller/products/' + product.id) : '/seller/products' %>" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value="<%= csrf() %>">
+
+    <div class="grid grid-2">
+      <div class="card card-pad">
+        <h3>Product Info</h3>
+        <div class="field">
+          <label for="name">Product Name</label>
+          <input class="input" id="name" name="name" type="text" maxlength="120" required value="<%= product ? product.name : '' %>" placeholder="e.g. 500+ Viral AI Prompts Bundle">
+        </div>
+        <div class="field">
+          <label for="description">Product Description</label>
+          <textarea class="input" id="description" name="description" rows="6" maxlength="4000" required placeholder="Describe what's inside, who it's for, and what buyers receive. At least 20 characters."><%= product ? product.description : '' %></textarea>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="price">Price (₱)</label>
+            <input class="input" id="price" name="price" type="text" inputmode="decimal" required value="<%= product ? (product.price_cents / 100).toFixed(2) : '' %>" placeholder="299.00">
+            <p class="hint">Minimum ₱1.00. Buyers pay this exact price.</p>
+          </div>
+          <div class="field">
+            <label for="original_price">Original Price (₱, optional)</label>
+            <input class="input" id="original_price" name="original_price" type="text" inputmode="decimal" value="<%= product && product.original_price_cents ? (product.original_price_cents / 100).toFixed(2) : '' %>" placeholder="499.00">
+            <p class="hint">Shows a strikethrough discount if higher than price.</p>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="category">Category</label>
+            <select class="input" id="category" name="category" required>
+              <option value="">Select category…</option>
+              <% cats.forEach(function (c) { %><option value="<%= c %>" <%= product && product.category === c ? 'selected' : '' %>><%= c %></option><% }); %>
+            </select>
+          </div>
+          <div class="field">
+            <label for="tags">Tags (comma separated)</label>
+            <input class="input" id="tags" name="tags" type="text" maxlength="200" value="<%= product ? (product.tags || '') : '' %>" placeholder="prompts, chatgpt, viral, bundle">
+          </div>
+        </div>
+        <div class="field">
+          <label for="demo_url">Preview / Demo Link (optional)</label>
+          <input class="input" id="demo_url" name="demo_url" type="url" maxlength="500" value="<%= product ? (product.demo_url || '') : '' %>" placeholder="https://…">
+          <p class="hint">A public preview URL shown on the product page (must start with http:// or https://).</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="card card-pad">
+          <h3>Main Preview Image &amp; Gallery</h3>
+          <div class="field">
+            <label for="main_image"><%= product ? 'Replace / add main preview image' : 'Main Preview Image (required)' %></label>
+            <input class="input" id="main_image" name="main_image" type="file" accept="image/*" <%= product ? '' : 'required' %>>
+          </div>
+          <div class="field">
+            <label for="extra_images">Additional Product Images (up to 6)</label>
+            <input class="input" id="extra_images" name="extra_images" type="file" accept="image/*" multiple>
+            <p class="hint">JPG, PNG or WebP. Max 7 preview images in total.</p>
+          </div>
+          <% if (images && images.length) { %>
+          <h4>Current images</h4>
+          <div class="gallery-thumbs">
+            <% images.forEach(function (im) { %>
+            <div>
+              <img src="<%= im.path %>" alt="">
+              <form method="post" action="/seller/products/<%= product.id %>/remove-image">
+                <input type="hidden" name="_csrf" value="<%= csrf() %>">
+                <input type="hidden" name="image_id" value="<%= im.id %>">
+                <button class="btn btn-ghost btn-sm" type="submit">Remove</button>
+              </form>
+            </div>
+            <% }); %>
+          </div>
+          <% } %>
+        </div>
+
+        <div class="card card-pad mt16">
+          <h3>Digital Product Files (private)</h3>
+          <div class="field">
+            <label for="files"><%= product ? 'Add more product files' : 'Product files (at least 1 required)' %></label>
+            <input class="input" id="files" name="files" type="file" multiple>
+            <p class="hint">These are what customers receive after payment approval. Files are stored privately and are never public until admin approval + purchase.</p>
+          </div>
+          <div class="field">
+            <label for="profile_files">Profile / Bonus Files (optional)</label>
+            <input class="input" id="profile_files" name="profile_files" type="file" multiple>
+          </div>
+          <% if (files && files.length) { %>
+          <h4>Current files</h4>
+          <div class="file-list">
+            <% files.forEach(function (f) { %>
+            <div class="between">
+              <span><%= f.kind === 'product' ? '📦' : '🗂' %> <%= f.original_name %> <span class="muted">· <%= Math.max(1, Math.round((f.size || 0) / 1024)) %> KB</span></span>
+              <form method="post" action="/seller/products/<%= product.id %>/remove-file">
+                <input type="hidden" name="_csrf" value="<%= csrf() %>">
+                <input type="hidden" name="file_id" value="<%= f.id %>">
+                <button class="btn btn-ghost btn-sm" type="submit">Remove</button>
+              </form>
+            </div>
+            <% }); %>
+          </div>
+          <% } %>
+        </div>
+
+        <div class="card card-pad mt16">
+          <h3>Seller Fee Summary</h3>
+          <div class="summary-line"><span>Platform fee (Free &amp; Pro plans)</span><span><strong>5%</strong></span></div>
+          <div class="summary-line"><span>Referral commission</span><span>Paid from the 5% platform fee pool</span></div>
+          <div class="summary-line"><span>Extra fee deducted from seller</span><span>None</span></div>
+          <p class="hint mb0">Example: a ₱299 sale earns you <strong>₱284.05</strong> net (₱14.95 platform fee). Net earnings are credited to your wallet after the buyer's payment is approved.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions mt16">
+      <button class="btn btn-primary btn-lg" type="submit"><%= product ? 'Save Changes &amp; Resubmit for Review' : 'Submit Product for Admin Review' %></button>
+      <a class="btn btn-outline" href="/seller">Cancel</a>
+    </div>
+  </form>
+</main>
+<%- include('partials/foot') %>
