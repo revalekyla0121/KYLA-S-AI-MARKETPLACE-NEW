@@ -8,10 +8,10 @@
   <div class="detail-grid">
     <section>
       <div class="card card-pad">
-        <div class="gallery-main" data-gallery>
+        <div class="gallery-main">
           <% if (images && images.length) { %>
             <% images.forEach(function (im, i) { %>
-            <img src="<%= im.path %>" alt="<%= p.name %> screenshot <%= i + 1 %>" data-gallery-item="<%= i %>" class="<%= i === 0 ? '' : 'hidden' %>" <%= i === 0 ? '' : 'hidden' %>>
+            <img id="gallery-main" src="<%= images[0].path %>" alt="<%= p.name %> preview">
             <% }); %>
           <% } else { %>
             <div class="m-logo">AI</div>
@@ -20,7 +20,7 @@
         <% if (images && images.length > 1) { %>
         <div class="gallery-thumbs">
           <% images.forEach(function (im, i) { %>
-          <button type="button" data-gallery-thumb="<%= i %>" aria-label="Show screenshot <%= i + 1 %>"><img src="<%= im.path %>" alt=""></button>
+          <button type="button" data-gallery-thumb="<%= im.id %>" data-src="<%= im.path %>" aria-label="Show screenshot <%= i + 1 %>" class="<%= i === 0 ? 'active' : '' %>"><img src="<%= im.path %>" alt=""></button>
           <% }); %>
         </div>
         <% } %>

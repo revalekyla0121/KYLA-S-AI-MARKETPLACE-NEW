@@ -34,8 +34,8 @@
     <h3>Your Unique Referral Link</h3>
     <div class="copy-row">
       <input class="input mono" id="refLink" type="text" value="<%= link %>" readonly>
-      <button class="btn btn-primary" type="button" data-copy-target="#refLink">Copy Referral Link</button>
-      <button class="btn btn-outline" type="button" data-copy-target="#refLink">Copy Referral Code</button>
+      <button class="btn btn-primary" type="button" data-copy="#refLink">Copy Referral Link</button>
+      <button class="btn btn-outline" type="button" data-copy="#refCode">Copy Referral Code</button>
     </div>
     <p class="hint mb0">Referral code: <strong class="mono"><%= user.referral_code %></strong> — friends can also enter it in the referral field when they create an account.</p>
   </div>
@@ -126,11 +126,11 @@
           <tr>
             <td class="mono t-nowrap"><%= t.txn_id %></td>
             <td><%= t.type %></td>
-            <td class="t-right"><%= fmt.peso(t.amount_cents) %></td>
+            <td class="t-right"><%= fmt.peso(t.gross_cents) %></td>
             <td class="t-right"><%= fmt.peso(t.fee_cents) %></td>
             <td class="t-right"><strong><%= fmt.peso(t.net_cents) %></strong></td>
             <td><span class="badge badge-<%= t.status === 'approved' ? 'success' : t.status === 'rejected' ? 'danger' : 'warn' %>"><%= t.status %></span></td>
-            <td><%= t.ref_type || '' %> <%= t.ref_id || '' %> <%= t.note ? ('· ' + t.note) : '' %></td>
+            <td><%= t.reference || ('#' + (t.related_id || '—')) %></td>
             <td class="t-nowrap"><%= fmt.fmtDate(t.created_at) %></td>
           </tr>
           <% }); %>

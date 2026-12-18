@@ -131,7 +131,7 @@
             <td class="mono t-nowrap"><%= t.txn_id %></td>
             <td><%= t.category %></td>
             <td><%= t.type %></td>
-            <td class="t-right"><%= fmt.peso(t.amount_cents) %></td>
+            <td class="t-right"><%= fmt.peso(t.gross_cents) %></td>
             <td class="t-right"><%= fmt.peso(t.fee_cents) %></td>
             <td class="t-right"><%= fmt.peso(t.net_cents) %></td>
             <td><span class="badge badge-<%= t.status === 'approved' || t.status === 'completed' ? 'success' : t.status === 'rejected' ? 'danger' : 'warn' %>"><%= t.status %></span></td>
